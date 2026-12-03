@@ -1,0 +1,18 @@
+GET :
+x- L'id de login de l'utilisateur
+x- La liste des Records de l'utilisateur
+x- Les information d'un Record de l'utilisateur
+
+x- Liste des objecifs
+
+POST :
+x- Créer un compte
+x- Ajouter un Record (mesure)
+x- Modifier un Record
+
+x- Créer un objectif (choix un parmis trois types + statut init)
+x- Abandonner un objectif en cours
+
+DELETE :
+x- Supprimer un Record
+x- Compte + données associées
