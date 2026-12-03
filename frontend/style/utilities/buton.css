@@ -1,0 +1,60 @@
+button, a {
+    text-decoration: none;
+    color: var(--button-text-color);
+    height: 40px;
+    font-family: var(--text-font);
+    font-weight: bold;
+    font-size: 1.15rem;
+    cursor: default;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+button:hover, a:hover {
+    cursor: pointer;
+}
+
+.button {
+    padding: 1rem;
+    border: none;
+    background: var(--button-background);
+    border-radius: 10px;
+    animation: none;
+    transform: scale(1);
+    transition: all 0.3s ease-out;
+}
+.button:hover {
+    transform: scale(0.9);
+    background: var(--button-background-hovered);
+    transition: all 0.45s ease-in-out;
+}
+
+.blank-button {
+    border: none;
+    border-top: 2px solid var(--text-color);
+    background: var(--blank-button-background);
+    transition: background 0.25s ease-out;
+}
+.blank-button:hover {
+    background: none;
+    transition: background 0.35s ease-in-out;
+}
+.blank-button-no-border {
+    border: none;
+    background: none;
+    transition: background 0.25s ease-out;
+}
+.blank-button-no-border:hover {
+    background: var(--blank-button-background);
+    transition: background 0.35s ease-in-out;
+}
+
+@media (max-width: 768px) {
+    button { height: 45px; }
+    .button { border-radius: 10px; }
+    .blank-button {
+        border-top: 2px solid var(--text-color);
+        height: 35px !important;
+    }
+}

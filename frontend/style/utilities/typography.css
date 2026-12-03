@@ -1,0 +1,45 @@
+html {
+    font-size: 15px;
+}
+
+:root {
+    --header-text-font:   "Jura", sans-serif;
+    --text-font:          "Jost", sans-serif;
+}
+
+@font-face {
+    font-family: 'Jost';
+    src: url("../../assets/fonts/Jost-Regular.woff2") format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Jura';
+    src: url("../../assets/fonts/Jura-Light.woff2") format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--text-font);
+    color: var(--text-color);
+}
+h1 {
+    font-size: 1.35rem;
+    font-weight: bold;
+}
+h2, h3, h4, h5, h6 { font-size: 1rem; }
+
+label, p {
+    font-family: var(--text-font);
+    color: var(--text-color);
+    font-size: 1.15rem;
+}
+
+p { margin: 0px !important; }
+
+@media (max-width: 768px) {
+    html { font-size: 10px; }
+}

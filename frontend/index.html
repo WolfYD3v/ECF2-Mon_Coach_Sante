@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="initial-scale=1.0">
+    <title>Mon Coach Santé</title>
+    <link rel="stylesheet" href="style/style.css">
+    <link rel="stylesheet" href="style/pages/index.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div id="header-container"></div>
+    <div id="container">
+        <div>
+            <div id="health-score-indicator-container">
+                <h1 id="current-health-score">0</h1>
+                <div id="health-score-bars-container">
+                    <div id="health-score-bar-full"></div>
+                    <div id="health-score-bar-filling"></div>
+                </div>
+                <div id="health-score-bars-steps">
+                    <h4>0</h4>
+                    <h4>450</h4>
+                    <h4>900</h4>
+                </div>
+            </div>
+            <a href="calculate_imc.html" id="calculate-imc-btn" class="button">Calculer<br>mon IMC</a>
+        </div>
+
+        <div id="last-imcs-calculated-menu">
+            <h3 id="last-imcs-calculated-h3">Derniers IMC Calculés</h3>
+            <div id="last-imcs-calculated-container"></div>
+            <a href="all_calculated_imcs.html" id="see-all-calculated-imcs-btn" class="blank-button">TOUT VOIR</a>
+        </div>
+    </div>
+
+    <script src="js/pages/index.js" type="module"></script>
+</body>
+</html>
