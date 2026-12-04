@@ -40,9 +40,6 @@ exports.encryption = new Encryption();
 
 
 async function test() {
-    let r = await exports.encryption.verify('test_user50_password', '$2b$15$nKwwlgREo8c6EvotSN3F9ur7CTYIJnczCG1ZVdDyGKKQh5YXiyQq2');
-    console.log(r);
-
     const encryption = new Encryption();
     const dataToHash = 'hash';
     const hash = await encryption.encrypt(dataToHash);
