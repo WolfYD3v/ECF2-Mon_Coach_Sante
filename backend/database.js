@@ -37,7 +37,7 @@ class Database {
    * if an error has been catched an error message is returned instead
    */
   async fetchData(query) {
-    console.log(query);
+    console.log(`Fetch Query: ${query}`);
     let output;
 
     try {
@@ -65,7 +65,7 @@ class Database {
    */
   async updateData(query) {
     query = `BEGIN TRANSACTION; ${query} COMMIT;`;
-    console.log(query);
+    console.log(`Update Query: ${query}`);
     
     try {
       let data = await this.query(query);
