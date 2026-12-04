@@ -38,7 +38,7 @@ class ApiAuth {
      * Creates a JWT Token by verifying the credential of a user, with his fetched id (all with/from the database)
      * @param pseudonyme given user's pseudonyme
      * @param password given user's password
-     * @param res response object
+     * @param res response object to sends out 401 errors
      * 
      * @returns the created JWT Token if the process has worked, or a 401 error
      */
