@@ -53,11 +53,11 @@ app.get('/', async(req, res) => { res.send(''); });
 //   - delete an existing user (with his id in the request header)
 // ------------------------------------------------------------------
 app.route('/users')
-    .get(apiAuth.jwtMiddleware, async(req, res) => {
+    /* .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('users', ['*'], {});
         const data = await database.fetchData(query);
         res.send(data);
-    })
+    }) */
     .post(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildInsertQuery('users', {
             email     : `'${req.query.email}'`,
@@ -109,12 +109,12 @@ app.route('/user')
 //
 //   - fetch every records that exists in the database
 // ------------------------------------------------------------------
-app.route('/records')
+/* app.route('/records')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('records', ['*'], {});
         const data = await database.fetchData(query);
         res.send(data);
-    });
+    }); */
 
 // ------------------------------------------------------------------
 // API RECORD ROUTE
@@ -181,12 +181,12 @@ app.route('/record')
 //
 //   - fetch every objectives that exists in the database
 // ------------------------------------------------------------------
-app.route('/objectives')
+/* app.route('/objectives')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('objectives', ['*'], {});
         const data = await database.fetchData(query);
         res.send(data);
-    });
+    }); */
 
 // ------------------------------------------------------------------
 // API OBJECTIVE ROUTE
