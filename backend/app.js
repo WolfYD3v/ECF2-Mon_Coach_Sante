@@ -15,6 +15,14 @@ function validateQueryArgument(argument, falseCaseArgument = null) {
     return argument
 }
 
+/**
+ * Try to get the userId from the headers of a request
+ * @param req request object of the request
+ * 
+ * @returns the userId stored in the headers of the request object if it is set, or null if not
+ */
+function getUserIDFromRequestHeaders(req) { return validateQueryArgument(req.headers.userId, null) }
+
 const app = express();
 const port = 3000;
 
@@ -57,7 +65,7 @@ app.route('/users')
         res.send(answer);
     })
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildDeleteQuery('users', { id: req.headers.userId });
+        const query = queryBuilder.buildDeleteQuery('users', { id: getUserIDFromRequestHeaders(req) });
         const answer = await database.updateData(query);
         res.send(answer);
     });
@@ -72,20 +80,21 @@ app.route('/users')
 // ------------------------------------------------------------------
 app.route('/user')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('users', ['*'], { id: req.headers.userId });
+        const query = queryBuilder.buildSelectQuery('users', ['*'], { id: getUserIDFromRequestHeaders(req) });
         const data = await database.fetchData(query);
         res.send(data);
     })
     app.route('/user/login').get(async(req, res) => {
-        apiAuth.login(req.query.pseudonyme, req.query.password, res);
+        const token = await apiAuth.login(req.query.pseudonyme, req.query.password, res);
+        res.send(token);
     })
     app.route('/user/records').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: req.headers.userId });
+        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
         const data = await database.fetchData(query);
         res.send(data);
     })
     app.route('/user/objectives').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('objectives', ['*'], { user_id: req.headers.userId });
+        const query = queryBuilder.buildSelectQuery('objectives', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
         const data = await database.fetchData(query);
         res.send(data);
     });
@@ -119,7 +128,7 @@ app.route('/records')
 app.route('/record')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('records', ['*'], {
-                user_id: req.headers.userId,
+                user_id: getUserIDFromRequestHeaders(req),
                 id     : req.query.record_id,
             }
         );
@@ -128,7 +137,7 @@ app.route('/record')
     })
     .post(apiAuth.jwtMiddleware, async(req, res) => {
         const queryArguments = {
-            user_id: validateQueryArgument(req.headers.userId, null),
+            user_id: validateQueryArgument(getUserIDFromRequestHeaders(req), null),
             weight : validateQueryArgument(req.query.weight, null),
             height : validateQueryArgument(req.query.height, null),
             imc    : validateQueryArgument(req.query.imc, null),
@@ -141,7 +150,7 @@ app.route('/record')
 
         if (updatingRecord) {
             query = queryBuilder.buildUpdateQuery('records', queryArguments, {
-                user_id: req.headers.userId,
+                user_id: getUserIDFromRequestHeaders(req),
                 id     : req.query.id
             });
         }
@@ -155,7 +164,7 @@ app.route('/record')
     })
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
         let query = queryBuilder.buildDeleteQuery('records', {
-            user_id: req.headers.userId,
+            user_id: getUserIDFromRequestHeaders(req),
             id     : req.query.record_id,
         });
         const answer = await database.updateData(query);
@@ -188,14 +197,14 @@ app.route('/objectives')
 // ------------------------------------------------------------------
 app.route('/objective')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: req.headers.userId });
+        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
         const data = await database.fetchData(query);
         res.send(data[0]);
     })
     .post(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildInsertQuery(
             'objectives', {
-                user_id: req.headers.userId,
+                user_id: getUserIDFromRequestHeaders(req),
                 type_id: req.query.type_id,
                 begin_date: 'CURRENT_TIMESTAMP',
                 end_date: `CURRENT_TIMESTAMP + '${req.query.duration}' `,
@@ -209,7 +218,7 @@ app.route('/objective')
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildDeleteQuery(
             'objectives', {
-                user_id: req.headers.userId,
+                user_id: getUserIDFromRequestHeaders(req),
                 id     : req.query.objective_id
             }
         );
@@ -228,7 +237,7 @@ app.route('/objective')
 // ------------------------------------------------------------------
 app.route('/objective/giveup').post(apiAuth.jwtMiddleware, async(req, res) => {
     const query = queryBuilder.buildUpdateQuery('objectives', {status_id: 4}, {
-        user_id: req.headers.userId,
+        user_id: getUserIDFromRequestHeaders(req),
         id     : req.query.objective_id
     });
     const data = await database.updateData(query);
