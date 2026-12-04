@@ -37,6 +37,7 @@ class Database {
    * if an error has been catched an error message is returned instead
    */
   async fetchData(query) {
+    console.log(query);
     let output;
 
     try {

@@ -2,6 +2,8 @@ const express = require('express');
 const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
 const { queryBuilder } = require('./query_builder');
+const { encryption } = require('./encryption');
+
 
 /**
  * Validates if a given query argument is null or not.
@@ -59,7 +61,7 @@ app.route('/users')
         const query = queryBuilder.buildInsertQuery('users', {
             email     : `'${req.query.email}'`,
             pseudonyme: `'${req.query.pseudonyme}'`,
-            password  : `'${req.query.password}'`,
+            password  : `'${await encryption.encrypt(req.query.password)}'`,
         });
         const answer = await database.updateData(query);
         res.send(answer);
