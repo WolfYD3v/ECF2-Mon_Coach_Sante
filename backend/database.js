@@ -3,10 +3,6 @@ require('dotenv').config();
 
 /**
  * A class to manage th connexion to a PostgreSQL database, and to fetch and update data from it by sending queries.
- * 
- * @method query
- * @method fetchData
- * @method updateData
  */
 class Database {
   pool = new Pool({
@@ -19,9 +15,9 @@ class Database {
 
   /**
    * Sends a given query to the database, and waits until the database server responded with data.
-   * @param query given query to be executed
+   * @param {string} query - given query to be executed
    * 
-   * @returns the data the database server send back after the query was executed
+   * @returns {Object|Array} the data the database server send back after the query was executed
    */
   async query(query) {
     return this.pool.query(query);
@@ -31,9 +27,9 @@ class Database {
    * Sends a given query by calling the query() method to the database server,
    * to parse the data it gave before being returned.\
    * If an error is catched, his message is written to the console.
-   * @param query given query to fetch data to be executed
+   * @param {string} query - given query to fetch data to be executed
    * 
-   * @returns if the query succeed the rows of the data are returned,\
+   * @returns {Object|Array|Error} if the query succeed the rows of the data are returned,\
    * if an error has been catched an error message is returned instead
    */
   async fetchData(query) {
@@ -58,9 +54,9 @@ class Database {
    * For every updates, a transaction is opened before the given query is executed.
    * After his execution the transaction is automatically committed.\
    * If an error is catched, his message is written to the console.
-   * @param query given query to update data to be executed
+   * @param {string} query - given query to update data to be executed
    * 
-   * @returns if the query succeed the rows of the data are returned,\
+   * @returns {Object|Array|Error} if the query succeed the rows of the data are returned,\
    * if an error has been catched an error message is returned instead
    */
   async updateData(query) {

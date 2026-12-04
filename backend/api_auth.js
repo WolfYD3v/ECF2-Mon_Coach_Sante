@@ -4,9 +4,6 @@ require('dotenv').config();
 /**
  * A class that verify the credentials of a user to generate him a JWT Token (to let him interect with the API),
  * and checks if the request made to the API can be executed or not
- * 
- * @method jwtMiddleware
- * @method login
  */
 class ApiAuth {
     database = require('./database').database;
@@ -17,9 +14,9 @@ class ApiAuth {
      * Checks if the request made to the API can be executed or not,
      * by verifying if the request headers contains the JWT Token
      * (and if no issues has been raised in the process)
-     * @param req request object
-     * @param res response object
-     * @param next callback method of the middleware
+     * @param {Object} req - request object
+     * @param {Object} res - response object
+     * @param {CallableFunction} next - callback method of the middleware
      */
     jwtMiddleware(req, res, next) {
         const token = req.headers.authorization?.split(' ')[1];
@@ -38,11 +35,11 @@ class ApiAuth {
     /**
      * Creates a JWT Token by verifying the credential of a user (pseudonyme and his encrypted password),
      * with his fetched id (all with/from the database).
-     * @param pseudonyme given user's pseudonyme
-     * @param password given user's password
-     * @param res response object to sends out 401 errors
+     * @param {string} pseudonyme - given user's pseudonyme
+     * @param {string} password - given user's password
+     * @param {Object} res - response object to sends out 401 errors
      * 
-     * @returns the created JWT Token if the process has worked, or a 401 error
+     * @returns {Promise} the created JWT Token if the process has worked, or a 401 error
      */
     async login(pseudonyme, password, res) {
         if (pseudonyme && password) {

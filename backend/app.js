@@ -1,29 +1,8 @@
-const express = require('express');
 const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
 const { queryBuilder } = require('./query_builder');
 const { encryption } = require('./encryption');
-
-
-/**
- * Validates if a given query argument is null or not.
- * @param argument query argument
- * @param falseCaseArgument can be defined by the user, but has a value set on null by default
- * 
- * @returns the query argument if it is not null, or the falseCaseArgument version if the argument is null
- */
-function validateQueryArgument(argument, falseCaseArgument = null) {
-    if (!argument) { return falseCaseArgument }
-    return argument
-}
-
-/**
- * Try to get the userId from the headers of a request
- * @param req request object of the request
- * 
- * @returns the userId stored in the headers of the request object if it is set, or null if not
- */
-function getUserIDFromRequestHeaders(req) { return validateQueryArgument(req.headers.userId, null) }
+const express = require('express');
 
 const app = express();
 const port = 3000;
@@ -32,6 +11,28 @@ app.use(express.json());
 app.listen(port, async() => {
     console.log(`StartAPP HR API - Express Server Ready At : localhost:${port}/`);
 });
+
+
+
+/**
+ * Validates if a given query argument is null or not.
+ * @param {any} argument - query argument
+ * @param {any|null} falseCaseArgument - can be defined by the user, but has a value set on null by default
+ * 
+ * @returns {any} the query argument if it is not null, or the falseCaseArgument version if the argument is null
+ */
+function validateQueryArgument(argument, falseCaseArgument = null) {
+    if (!argument) { return falseCaseArgument }
+    return argument
+};
+
+/**
+ * Try to get the userId from the headers of a request
+ * @param {Request} req request object of the request
+ * 
+ * @returns {Number} the userId stored in the headers of the request object if it is set, or null if not
+ */
+function getUserIDFromRequestHeaders(req) { return validateQueryArgument(req.headers.userId, null) };
 
 
 

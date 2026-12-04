@@ -1,8 +1,5 @@
 /**
  * A class to encrypt String data, or verify if a hash contains some data in it.
- * 
- * @method encrypt
- * @method verify
  */
 class Encryption {
     bcrypt = require('bcrypt');
@@ -10,11 +7,11 @@ class Encryption {
 
     /**
      * Encrypts String data
-     * @param dataToEncrypt string data (like a password) to encrypt
+     * @param {string} dataToEncrypt - string data (like a password) to encrypt
      * 
      * @throws an error if no dataToEncrypt is given, or if it is not a String
      * 
-     * @returns the encrypted data given
+     * @returns {Promise} the encrypted data given
      */
     async encrypt(dataToEncrypt) {
         if (!dataToEncrypt || typeof(dataToEncrypt) !== 'string') { throw new Error('Actual Data To Encrypt Must Be Sent As A String'); }
@@ -23,13 +20,13 @@ class Encryption {
 
     /**
      * Verify if a given hash contains some data in it
-     * @param dataToCompare string data to find in a hash
-     * @param hash encrypted data to compare
+     * @param {string} dataToCompare - string data to find in a hash
+     * @param {string} hash - encrypted data to compare
      * 
      * @throws an error if no dataToCompare is given, or if it is not a String
      * @throws an error if no hash is given, or if it is not a String
      * 
-     * @returns if a given hash contains some data in it
+     * @returns {Promise} if a given hash contains some data in it
      */
     async verify(dataToCompare, hash) {
         if (!dataToCompare || typeof(dataToCompare) !== 'string') { throw new Error('Actual Data To Compare Must Be Sent As A String'); }

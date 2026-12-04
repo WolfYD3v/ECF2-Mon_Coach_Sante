@@ -1,30 +1,21 @@
 /**
  * A class that contains various methods to build your queries
- * 
- * @method getTableNameAlias
- * @method buildWhereClause
- * @method buildSetClause
- * @method buildSelectClause
- * @method buildUpdateQuery
- * @method buildSelectQuery
- * @method buildInsertQuery
- * @method buildDeleteQuery
  */
 class QueryBuilder {
     /**
      * Returns the alias of a table
-     * @param tableName name of the table
+     * @param {string} tableName - name of the table
      * 
-     * @returns the alias of the table
+     * @returns {string} the alias of the table
      */
     getTableNameAlias(tableName) { return tableName.charAt(0).toLowerCase(); }
 
     /**
      * Returns the SQL code for a WHERE clause
-     * @param tableNameAlias alias of a table
-     * @param whereChecksObject object that stores key(s) and value(s) for the WHERE clause
+     * @param {string} tableNameAlias - alias of a table
+     * @param {Object} whereChecksObject - object that stores key(s) and value(s) for the WHERE clause
      * 
-     * @returns the SQL code for a WHERE clause
+     * @returns {string} the SQL code for a WHERE clause
      */
     buildWhereClause(tableNameAlias, whereChecksObject) {
         if (Object.keys(whereChecksObject).length <= 0) { return ''; }
@@ -39,9 +30,9 @@ class QueryBuilder {
 
     /**
      * Returns the SQL code for a SET clause
-     * @param queryArguments object that stores key(s) and value(s) for the query SET clause
+     * @param {Object} queryArguments - object that stores key(s) and value(s) for the query SET clause
      * 
-     * @returns the SQL code for a SET clause
+     * @returns {string} the SQL code for a SET clause
      */
     buildSetClause(queryArguments) {
         if (Object.keys(queryArguments).length <= 0) { return ''; }
@@ -57,10 +48,10 @@ class QueryBuilder {
 
     /**
      * Returns the SQL code for a SELECT clause
-     * @param tableNameAlias alias of a table
-     * @param rows list that contains every rows that will be fetched (if it contains '*', all rows from the table targeted will be pulled)
+     * @param {string} tableNameAlias - alias of a table
+     * @param {Array<string>} rows - list that contains every rows that will be fetched (if it contains '*', all rows from the table targeted will be pulled)
      * 
-     * @returns the SQL code for a SELECT clause
+     * @returns {string} the SQL code for a SELECT clause
      */
     buildSelectClause(tableNameAlias, rows) {
         let selectClause = '';
@@ -75,11 +66,11 @@ class QueryBuilder {
 
     /**
      * Creates a query to update data on a database, based on the query arguments it recieves
-     * @param tableName name of the targered table
-     * @param queryArguments object that stores key(s) and value(s) for the query SET clause
-     * @param whereChecksObject object that stores key(s) and value(s) for the WHERE clause
+     * @param {string} tableName - name of the targered table
+     * @param {Object} queryArguments - object that stores key(s) and value(s) for the query SET clause
+     * @param {Object} whereChecksObject - object that stores key(s) and value(s) for the WHERE clause
      * 
-     * @returns the updating query dynamically created
+     * @returns {string} the updating query dynamically created
      */
     buildUpdateQuery(tableName, queryArguments, whereChecksObject) {
         const tableNameAlias = this.getTableNameAlias(tableName);
@@ -95,11 +86,11 @@ class QueryBuilder {
 
     /**
      * Creates a query to fetch data from the database, based on the rows listed
-     * @param tableName name of the targered table
-     * @param rows list that contains every rows that will be fetched (if it contains '*', all rows from the table targeted will be pulled)
-     * @param whereChecksObject object that stores key(s) and value(s) for the WHERE clause
+     * @param {string} tableName - name of the targered table
+     * @param {Array<string>} rows - list that contains every rows that will be fetched (if it contains '*', all rows from the table targeted will be pulled)
+     * @param {Object} whereChecksObject - object that stores key(s) and value(s) for the WHERE clause
      * 
-     * @returns the fetching query dynamically created
+     * @returns {string} the fetching query dynamically created
      */
     buildSelectQuery(tableName, rows, whereChecksObject) {
         const tableNameAlias = this.getTableNameAlias(tableName);
@@ -110,10 +101,10 @@ class QueryBuilder {
 
     /**
      * Creates a query to insert data on the database, based on the rows listed
-     * @param tableName name of the targered table
-     * @param rows object that contains every rows that will be inserted with their name and values
+     * @param {string} tableName - name of the targered table
+     * @param {Object} rows - object that contains every rows that will be inserted with their name and values
      * 
-     * @returns the inserting query dynamically created
+     * @returns {string} the inserting query dynamically created
      */
     buildInsertQuery(tableName, rows) {
         if (Object.keys(rows).length <= 0) { return '' }
@@ -129,10 +120,10 @@ class QueryBuilder {
 
     /**
      * Creates a query to delete data on the database
-     * @param tableName name of the targered table
-     * @param whereChecksObject object that stores key(s) and value(s) for the WHERE clause
+     * @param {string} tableName - name of the targered table
+     * @param {Object} whereChecksObject - object that stores key(s) and value(s) for the WHERE clause
      * 
-     * @returns the deleting query dynamically created
+     * @returns {string} the deleting query dynamically created
      */
     buildDeleteQuery(tableName, whereChecksObject) {
         const tableNameAlias = this.getTableNameAlias(tableName);
