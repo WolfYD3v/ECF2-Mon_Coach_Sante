@@ -46,11 +46,12 @@ class ApiAuth {
             // Get every passwords of all users
             const usersPasswordsQuery = this.queryBuilder.buildSelectQuery('users', ['password'], {});
             const usersPasswords = await this.database.fetchData(usersPasswordsQuery);
+            console.log(usersPasswords.output);
 
             // Verify if the given password match with the encrypted password.
             // When it mached, the encrypted password to use to get the user_id is found, and the verification is stopped.
             let passwordToUse = '';
-            for (const currentPassword of usersPasswords) {
+            for (const currentPassword of usersPasswords.output) {
                 if (await this.encryption.verify(password, currentPassword.password)) {
                     passwordToUse = currentPassword.password;
                     console.log(password);
@@ -64,13 +65,13 @@ class ApiAuth {
                 password  : `'${passwordToUse}'`,
             });
             const data = await this.database.fetchData(query);
-            if (data.length > 0) {
-                let userId = data[0].id;
+            if (data.output.length > 0) {
+                let userId = data.output[0].id;
                 const token = jwt.sign({ userId }, process.env.JWT_SECRET_KEY, { expiresIn: '24h' });
-                res.send(token);
+                res.json({ token });
             }
-            else { res.status(401).send('Pseudonyme Or Password Incorrect'); }
-        } else { res.status(401).send('Pseudonyme Or Password Incorrect'); }
+            else { res.status(401).send({output: 'Pseudonyme Or Password Incorrect'}); }
+        } else { res.status(401).send({output: 'Pseudonyme Or Password Incorrect'}); }
     }
 }
 

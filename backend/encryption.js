@@ -14,6 +14,7 @@ class Encryption {
      * @returns {Promise} the encrypted data given
      */
     async encrypt(dataToEncrypt) {
+        console.log(dataToEncrypt);
         if (!dataToEncrypt || typeof(dataToEncrypt) !== 'string') { throw new Error('Actual Data To Encrypt Must Be Sent As A String'); }
         return this.bcrypt.hash(dataToEncrypt, this.salt)
     }

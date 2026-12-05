@@ -53,12 +53,12 @@ app.get('/', async(req, res) => { res.send(''); });
 //   - delete an existing user (with his id in the request header)
 // ------------------------------------------------------------------
 app.route('/users')
-    /* .get(apiAuth.jwtMiddleware, async(req, res) => {
+    .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('users', ['*'], {});
         const data = await database.fetchData(query);
         res.send(data);
-    }) */
-    .post(apiAuth.jwtMiddleware, async(req, res) => {
+    })
+    .post(async(req, res) => {
         const query = queryBuilder.buildInsertQuery('users', {
             email     : `'${req.query.email}'`,
             pseudonyme: `'${req.query.pseudonyme}'`,
@@ -202,6 +202,7 @@ app.route('/objective')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
         const data = await database.fetchData(query);
+        console.log(data);
         res.send(data[0]);
     })
     .post(apiAuth.jwtMiddleware, async(req, res) => {

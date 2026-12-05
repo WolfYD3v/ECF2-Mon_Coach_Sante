@@ -45,7 +45,7 @@ class Database {
       output = `${errorMessage}\n`;
     }
 
-    return output
+    return { output: output }
   };
 
   /**
@@ -69,10 +69,10 @@ class Database {
     catch(err) {
       let errorMessage = `An Error Has Occured While Updating The Database - ${err}`;
       console.error(`${errorMessage}\n`);
-      return `${errorMessage}\n`
+      return { output: errorMessage }
     }
 
-    return 'Data Updated !'
+    return { output: 'Data Updated !' }
   }
 }
 
