@@ -7,7 +7,6 @@ require('dotenv').config();
  */
 class ApiAuth {
     database = require('./database').database;
-    queryBuilder = require('./query_builder').queryBuilder;
     encryption = require('./encryption').encryption;
 
     /**
@@ -44,26 +43,23 @@ class ApiAuth {
     async login(pseudonyme, password, res) {
         if (pseudonyme && password) {
             // Get every passwords of all users
-            const usersPasswordsQuery = this.queryBuilder.buildSelectQuery('users', ['password'], {});
+            const usersPasswordsQuery = 'SELECT u.password FROM public.users u;';
             const usersPasswords = await this.database.fetchData(usersPasswordsQuery);
             console.log(usersPasswords.output);
 
             // Verify if the given password match with the encrypted password.
             // When it mached, the encrypted password to use to get the user_id is found, and the verification is stopped.
-            let passwordToUse = '';
+            let encryptedPassword = '';
             for (const currentPassword of usersPasswords.output) {
                 if (await this.encryption.verify(password, currentPassword.password)) {
-                    passwordToUse = currentPassword.password;
+                    encryptedPassword = currentPassword.password;
                     console.log(password);
                     break
                 }
             }
 
             // Get the user_id from the database, with his credentials
-            const query = this.queryBuilder.buildSelectQuery('users', ['id'], {
-                pseudonyme: `'${pseudonyme}'`,
-                password  : `'${passwordToUse}'`,
-            });
+            const query = `SELECT u.id FROM public.users u WHERE pseudonyme = '${pseudonyme}' AND password = '${encryptedPassword}';`;
             const data = await this.database.fetchData(query);
             if (data.output.length > 0) {
                 let userId = data.output[0].id;

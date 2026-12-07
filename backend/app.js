@@ -1,6 +1,5 @@
 const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
-const { queryBuilder } = require('./query_builder');
 const { encryption } = require('./encryption');
 const express = require('express');
 
@@ -48,27 +47,19 @@ app.get('/', async(req, res) => { res.send(''); });
 // ------------------------------------------------------------------
 // API USERS ROUTES
 //
-//   - fetch all informations about all the users
 //   - create a new user
 //   - delete an existing user (with his id in the request header)
 // ------------------------------------------------------------------
 app.route('/users')
-    .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('users', ['*'], {});
-        const data = await database.fetchData(query);
-        res.send(data);
-    })
     .post(async(req, res) => {
-        const query = queryBuilder.buildInsertQuery('users', {
-            email     : `'${req.query.email}'`,
-            pseudonyme: `'${req.query.pseudonyme}'`,
-            password  : `'${await encryption.encrypt(req.query.password)}'`,
-        });
+        const password = await encryption.encrypt(req.query.password);
+        const query = `INSERT INTO public.users(email, pseudonyme, password) VALUES ('${req.query.email}', '${req.query.pseudonyme}', '${password}');`;
         const answer = await database.updateData(query);
         res.send(answer);
     })
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildDeleteQuery('users', { id: getUserIDFromRequestHeaders(req) });
+        
+        const query = `DELETE FROM public.users u WHERE u.id = ${getUserIDFromRequestHeaders(req)};`;
         const answer = await database.updateData(query);
         res.send(answer);
     });
@@ -76,14 +67,14 @@ app.route('/users')
 // ------------------------------------------------------------------
 // API USER ROUTES
 //
-//   - allow the user to get his JWT token (with his credentials)
 //   - fetch user informations (with his id in the request header)
+//   - allow the user to get his JWT token (with his credentials)
 //   - fetch user records (with his id in the request header)
 //   - fetch user objectives (with his id in the request header)
 // ------------------------------------------------------------------
 app.route('/user')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('users', ['*'], { id: getUserIDFromRequestHeaders(req) });
+        const query = `SELECT * FROM public.users u WHERE u.id = ${getUserIDFromRequestHeaders(req)};`;
         const data = await database.fetchData(query);
         res.send(data);
     })
@@ -92,29 +83,17 @@ app.route('/user')
         res.send(token);
     })
     app.route('/user/records').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
+        const query = `SELECT * FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)};`;
         const data = await database.fetchData(query);
         res.send(data);
     })
     app.route('/user/objectives').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('objectives', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
+        const query = `SELECT * FROM public.objectives o WHERE o.user_id = ${getUserIDFromRequestHeaders(req)};`;
         const data = await database.fetchData(query);
         res.send(data);
     });
 
 
-
-// ------------------------------------------------------------------
-// API RECORDS ROUTE
-//
-//   - fetch every records that exists in the database
-// ------------------------------------------------------------------
-/* app.route('/records')
-    .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], {});
-        const data = await database.fetchData(query);
-        res.send(data);
-    }); */
 
 // ------------------------------------------------------------------
 // API RECORD ROUTE
@@ -130,17 +109,13 @@ app.route('/user')
 // ------------------------------------------------------------------
 app.route('/record')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], {
-                user_id: getUserIDFromRequestHeaders(req),
-                id     : req.query.record_id,
-            }
-        );
+        const query = `SELECT * FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} AND r.id = ${req.query.record_id};`;
         const data = await database.fetchData(query);
         res.send(data);
     })
     .post(apiAuth.jwtMiddleware, async(req, res) => {
         const queryArguments = {
-            user_id: validateQueryArgument(getUserIDFromRequestHeaders(req), null),
+            userId : validateQueryArgument(getUserIDFromRequestHeaders(req), null),
             weight : validateQueryArgument(req.query.weight, null),
             height : validateQueryArgument(req.query.height, null),
             imc    : validateQueryArgument(req.query.imc, null),
@@ -151,42 +126,22 @@ app.route('/record')
         let query = '';
         const updatingRecord = req.query.update_flag > 0;
 
-        if (updatingRecord) {
-            query = queryBuilder.buildUpdateQuery('records', queryArguments, {
-                user_id: getUserIDFromRequestHeaders(req),
-                id     : req.query.id
-            });
-        }
+        if (updatingRecord) { query = `UPDATE public.records r SET user_id = ${queryArguments.userId}, weight = ${queryArguments.weight}, height = ${queryArguments.height}, imc = ${queryArguments.imc}, comment = ${queryArguments.comment} WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} AND r.id = ${req.query.record_id};`; }
         else {
-            queryArguments.recording_date = 'CURRENT_TIMESTAMP';
-            query = queryBuilder.buildInsertQuery('records', queryArguments);
+            queryArguments.recordingDate = 'CURRENT_TIMESTAMP';
+            query = `INSERT INTO public.records(user_id, weight, height, imc, comment, recording_date) VALUES (${queryArguments.userId}, ${queryArguments.weight}, ${queryArguments.height}, ${queryArguments.imc}, ${queryArguments.comment}, ${queryArguments.recordingDate});`;
         }
             
         const answer = await database.updateData(query);
         res.send(answer);
     })
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
-        let query = queryBuilder.buildDeleteQuery('records', {
-            user_id: getUserIDFromRequestHeaders(req),
-            id     : req.query.record_id,
-        });
+        const query = `DELETE FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} AND r.id = ${req.query.record_id};`;
         const answer = await database.updateData(query);
         res.send(answer);
     });
 
 
-
-// ------------------------------------------------------------------
-// API OBJECTIVES ROUTE
-//
-//   - fetch every objectives that exists in the database
-// ------------------------------------------------------------------
-/* app.route('/objectives')
-    .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('objectives', ['*'], {});
-        const data = await database.fetchData(query);
-        res.send(data);
-    }); */
 
 // ------------------------------------------------------------------
 // API OBJECTIVE ROUTE
@@ -200,32 +155,17 @@ app.route('/record')
 // ------------------------------------------------------------------
 app.route('/objective')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildSelectQuery('records', ['*'], { user_id: getUserIDFromRequestHeaders(req) });
+        const query = `SELECT * FROM public.objectives o WHERE o.user_id = ${getUserIDFromRequestHeaders(req)} AND o.id = ${req.query.record_id};`;
         const data = await database.fetchData(query);
-        console.log(data);
-        res.send(data[0]);
+        res.send(data);
     })
     .post(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildInsertQuery(
-            'objectives', {
-                user_id: getUserIDFromRequestHeaders(req),
-                type_id: req.query.type_id,
-                begin_date: 'CURRENT_TIMESTAMP',
-                end_date: `CURRENT_TIMESTAMP + '${req.query.duration}' `,
-                match_value: req.query.match_value,
-                status_id: req.query.status_id,
-            }
-        );
+        const query = `INSERT INTO public.objectives(user_id, type_id, begin_date, end_date, match_value, status_id) VALUES (user_id = ${getUserIDFromRequestHeaders(req)}, type_id = ${req.query.typeId}, begin_date = 'CURRENT_TIMESTAMP', end_date = CURRENT_TIMESTAMP + '${req.query.duration}', match_value = ${req.query.matchValue}, status_id = ${req.query.statusId});`;
         const data = await database.updateData(query);
         res.send(data);
     })
     .delete(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = queryBuilder.buildDeleteQuery(
-            'objectives', {
-                user_id: getUserIDFromRequestHeaders(req),
-                id     : req.query.objective_id
-            }
-        );
+        const query = `DELETE FROM public.objectives o WHERE o.user_id = ${getUserIDFromRequestHeaders(req)} AND o.id = ${req.query.objective_id};`;
         const data = await database.updateData(query);
         res.send(data);
     });
@@ -240,10 +180,7 @@ app.route('/objective')
 //           id of the objective)
 // ------------------------------------------------------------------
 app.route('/objective/giveup').post(apiAuth.jwtMiddleware, async(req, res) => {
-    const query = queryBuilder.buildUpdateQuery('objectives', {status_id: 4}, {
-        user_id: getUserIDFromRequestHeaders(req),
-        id     : req.query.objective_id
-    });
+    const query = `UPDATE public.objectives o SET o.status_id = 4 WHERE o.user_id = ${getUserIDFromRequestHeaders(req)} AND o.id = ${req.query.objective_id};`;
     const data = await database.updateData(query);
     res.send(data);
-})
+});
