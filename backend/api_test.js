@@ -7,7 +7,7 @@ class TestUser {
     }
 }
 
-const { apiFetcher } = require('../api_fetcher');
+const { apiRequestSender } = require('../api_request_sender');
 
 const BASE_URL = 'http://localhost:3000';
 const TEST_USERS = {
@@ -27,7 +27,7 @@ async function loginUser(user) {
         password: user.password,
     });
 
-    const response = await apiFetcher.fetchData(url);
+    const response = await apiRequestSender.fetchData(url);
     return response?.token ?? null;
 }
 
@@ -38,12 +38,12 @@ async function registerUser(user) {
         password: user.password,
     });
 
-    return await apiFetcher.fetchData(url, 'POST', null, null);
+    return await apiRequestSender.fetchData(url, 'POST', null, null);
 }
 
 async function fetchCurrentUser(token = null) {
     const headers = token ? { Authorization: `Bearer ${token}` } : null;
-    return await apiFetcher.fetchData(buildUrl('/user'), 'GET', null, headers);
+    return await apiRequestSender.fetchData(buildUrl('/user'), 'GET', null, headers);
 }
 
 async function testTokenAttribution(user) {
@@ -80,7 +80,7 @@ async function testNewUserCreation(user) {
 async function getObjecives(token) {
     console.log('\n--- GETTING USER OBJECTIVES ---');
     const url = buildUrl('/user/objectives');
-    const objectives = await apiFetcher.fetchData(url, 'GET', null, {
+    const objectives = await apiRequestSender.fetchData(url, 'GET', null, {
         Authorization: `Bearer ${token}`
     })
     objectives.elementsCount = objectives.output.length;
@@ -98,7 +98,7 @@ async function createObjecive(token) {
         status_id: 1,
     });
 
-    const output = await apiFetcher.fetchData(url, 'POST', null, {
+    const output = await apiRequestSender.fetchData(url, 'POST', null, {
         Authorization: `Bearer ${token}`
     });
     console.log(output);
@@ -110,7 +110,7 @@ async function deleteObjecive(token, objectiveId) {
         objective_id: objectiveId,
     });
 
-    const output = await apiFetcher.fetchData(url, 'DELETE', null, {
+    const output = await apiRequestSender.fetchData(url, 'DELETE', null, {
         Authorization: `Bearer ${token}`
     });
     console.log(output);

@@ -2,7 +2,7 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 /**
- * A class to manage th connexion to a PostgreSQL database, and to fetch and update data from it by sending queries.
+ * A class to manage the connexion to a PostgreSQL database, and to fetch and update data from it by sending queries.
  */
 class Database {
   pool = new Pool({

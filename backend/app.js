@@ -138,16 +138,16 @@ app.route('/record')
         const updatingRecord = req.query.update_flag > 0;
 
         if (updatingRecord) {
-            let r = ''
-            let id = 0;
-            const keys = Object.keys(queryArguments);
-            keys.forEach(argument => {
-                let argumentValue = queryArguments[argument];
-                console.log(argument);
-                if (argumentValue !== null) {r += `${formatTableName(keys[id])} = ${argumentValue}, `;}
+            let rowsToUpdate = ''
+            let rowId = 0;
+            const rows = Object.keys(queryArguments);
+            rows.forEach(row => {
+                let rowValue = queryArguments[row];
+                console.log(row);
+                if (rowValue !== null) {rowsToUpdate += `${formatTableName(rows[rowId])} = ${rowValue}, `;}
                 id++;
             });
-            if (r != '') { r = r.slice(0, -2); }
+            if (rowsToUpdate != '') { rowsToUpdate = rowsToUpdate.slice(0, -2); }
 
             query = `UPDATE public.records r SET ${r} WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} AND r.id = ${req.query.record_id};`;
         }
