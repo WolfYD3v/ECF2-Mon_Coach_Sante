@@ -2,10 +2,12 @@ const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
 const { encryption } = require('./encryption');
 const express = require('express');
+const { initAppCORS } = require('./cors_setup');
 
 const app = express();
 const port = 3000;
 
+initAppCORS(app);
 app.use(express.json());
 app.listen(port, async() => {
     console.log(`StartAPP HR API - Express Server Ready At : localhost:${port}/`);

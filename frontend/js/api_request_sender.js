@@ -1,3 +1,5 @@
+import { tokenManager } from './token_manager.js';
+
 /**
  * A class that acts like a bridge from the frontend website to the backend API .\
  * It sends a request to the API, and the response is returned
@@ -19,6 +21,9 @@ class ApiRequestSender {
         let requestInit = { method: method };
         if (headers) { requestInit.headers = headers; }
 
+        let token = tokenManager.tryGetToken();
+        if (token) { requestInit.headers = { ...requestInit.headers, Authorization: `Bearer ${token}` }; }
+
         try {
             const response = await fetch(url, requestInit);
             if (!response.ok) { throw new Error(`Response Status: ${response.status}`); }
@@ -33,4 +38,4 @@ class ApiRequestSender {
     }
 }
 
-exports.apiRequestSender = new ApiRequestSender();
+export const apiRequestSender = new ApiRequestSender();

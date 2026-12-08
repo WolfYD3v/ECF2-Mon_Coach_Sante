@@ -4,22 +4,28 @@ import { getData } from "../local_storage_manager.js";
 
 
 
-async function init() {
-    await Promise.all([
-        loadHTML("compenents/header.html", "header-container")
-    ]);
+async function clearCacheStorage() {
+  if (!("caches" in window)) return;
+  const cacheNames = await caches.keys();
+  await Promise.all(cacheNames.map((name) => caches.delete(name)));
+}
 
+async function init() {
+    await clearCacheStorage();
+    await Promise.all([
+        loadHTML("compenents/header.html", "header-container"),
+    ]);
     tryInitHeader();
 }
 
 await init();
 
-let seeAllCalculatedIMCsBtn = document.getElementById("see-all-calculated-imcs-btn");
 let lastIMCsCalculatedContainer = document.getElementById("last-imcs-calculated-container");
-let healthScoreBarFilling = document.getElementById("health-score-bar-filling");
-let currentHealthScore = document.getElementById("current-health-score");
-let lastImcsCalculatedH3 = document.getElementById("last-imcs-calculated-h3");
+let seeAllCalculatedIMCsBtn = document.getElementById("see-all-calculated-imcs-btn");
 let lastImcsCalculatedMenu = document.getElementById("last-imcs-calculated-menu");
+let healthScoreBarFilling = document.getElementById("health-score-bar-filling");
+let lastImcsCalculatedH3 = document.getElementById("last-imcs-calculated-h3");
+let currentHealthScore = document.getElementById("current-health-score");
 
 let data = getData(5);
 
