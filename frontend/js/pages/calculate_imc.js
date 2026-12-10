@@ -2,22 +2,16 @@ import { updateLocalStorage, BASE_JSON_FILE_IMC_CALCULATED_ENTRY } from "../loca
 
 const FORM_FIELD_INVALID_CLASS = "form-field-invalid";
 const IMC_STEPS_FOR_COMMENT = {
-    "Famine": [-999999999.0, 16.5],
-    "Maigreur": [16.5, 18.4],
-    "Corpulence normale": [18.5, 24.9],
-    "Surpoids": [25.0, 29.9],
-    "Obésité modérée": [30.0, 34.9],
-    "Obésité sévère": [35.0, 39.9],
-    "Obésité morbide": [40.0, 999999999.0]
+    "insuffisance pondérale": [-999999999.0, 18.5],
+    "corpulence normale": [18.5, 25.0],
+    "surpoid": [25.0, 30.0],
+    "obésité": [30.0, 999999999.0],
 };
 const IMC_STEPS_FOR_ADVICE = {
-    "Famine": "Ton corps manque de ressources essentielles. Un suivi médical d'urgence est nécessaire pour restaurer ta santé en toute sécurité. Consultes sans attendre, et ne tentes pas de prendre du poids seul sans encadrement adapté.",
-    "Maigreur": "Un petit bilan de santé t'aidera à écarter d'éventuelles carences. Enrichis tes repas au quotidien avec de bons lipides (oléagineux, huiles végétales, féculents) et privilégie le renforcement musculaire doux pour te bâtir une vitalité durable.",
-    "Corpulence normale": "Ton équilibre est au top ! Continue de nourrir ton corps avec des aliments simples et variés, conserve une activité physique qui te fait plaisir et préserve ton sommeil pour garder ton corps en bonne santé.",
-    "Surpoids": "Une régularité est de mise ici. Pas besoin de régimes drastiques, réduis doucement les produits ultra-transformés et réintègre plus de mouvement dans ton quotidien. L'objectif clé est de stabiliser ton poids tout en regagnant du tonus.",
-    "Obésité modérée": "Prends le temps de faire un bilan avec un professionnel de santé pour fixer des objectifs réalistes. Maintiens une activité douce et portée (marche, vélo, natation) pour préserver tes articulations tout en stimulant ton métabolisme.",
-    "Obésité sévère": "Un accompagnement global (médecin, diététicien, coach adapté) fera toute la différence. Privilégie des exercices sur mesure et écoute ton rythme pour progresser en toute sécurité.",
-    "Obésité morbide": "Des solutions médicales et pluridisciplinaires adaptées existent pour t'accompagner vers un mieux-être. Rapproche-toi d'une équipe spécialisée ou d'un centre dédié pour construire un parcours de soin bienveillant et sur mesure."
+    "insuffisance pondérale": "Un petit bilan de santé t'aidera à écarter d'éventuelles carences. Enrichis tes repas au quotidien avec de bons lipides (oléagineux, huiles végétales, féculents) et privilégie le renforcement musculaire doux pour te bâtir une vitalité durable.",
+    "corpulence normale": "Ton équilibre est au top ! Continue de nourrir ton corps avec des aliments simples et variés, conserve une activité physique qui te fait plaisir et préserve ton sommeil pour garder ton corps en bonne santé.",
+    "surpoids": "Une régularité est de mise ici. Pas besoin de régimes drastiques, réduis doucement les produits ultra-transformés et réintègre plus de mouvement dans ton quotidien. L'objectif clé est de stabiliser ton poids tout en regagnant du tonus.",
+    "obésité": "Prends le temps de faire un bilan avec un professionnel de santé pour fixer des objectifs réalistes. Maintiens une activité douce et portée (marche, vélo, natation) pour préserver tes articulations tout en stimulant ton métabolisme.",
 };
 
 let menus = document.getElementById("menus");

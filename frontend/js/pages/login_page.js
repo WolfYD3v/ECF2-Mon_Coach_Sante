@@ -25,8 +25,8 @@ function toggleLoginForm(value = true) {
 async function startLogin() {
     toggleLoginForm(false);
     const success = await login(pseudonymeInput.value, passwordInput.value);
-    if (success) { document.location.href = './index.html'; }
-    else { loginErrorCallback('rr'); }
+    if (success.success) { document.location.href = './index.html'; }
+    else { loginErrorCallback(success.message); }
 }
 
 function loginErrorCallback(error) {

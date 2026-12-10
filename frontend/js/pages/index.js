@@ -1,6 +1,6 @@
 import { tryInitHeader } from "../compenents/header.js";
 import { loadHTML } from "../load_html.js";
-import { getData } from "../local_storage_manager.js";
+import { authFetch } from "../utils/api.js";
 
 
 
@@ -27,44 +27,51 @@ let healthScoreBarFilling = document.getElementById("health-score-bar-filling");
 let lastImcsCalculatedH3 = document.getElementById("last-imcs-calculated-h3");
 let currentHealthScore = document.getElementById("current-health-score");
 
-let data = getData(5);
+initRecords();
 
-calculateHealthScore();
+async function initRecords() {
+    let data = await authFetch('/user/records');
+    let allRecords = data.output;
+    if (allRecords && allRecords.length > 0) {
+        let records = [];
+        let recordIdx = 0;
+        while (records.length < 5) { records.push(allRecords[recordIdx++]); }
+        allRecords = [];
+        createRecordElements(records);
+        calculateHealthScore(records[0].imc);
+    }
+    else { noRecordsFound(); }
+}
 
-if (data.length > 0) {
-    data.forEach(data => {
-        let html = `
+function createRecordElements(records) {
+    records.forEach(record => {
+        let recordElement = `
         <div class="imc-calclated-card lastest-imc-calclated-card">
             <div>
-                <h3>${data.calculatedIMC}</h3>
-                <h5 id="imc-calclated-card-date-of-creation">${data.dateOfCalculation}</h5>
+                <h3>${record.imc}</h3>
+                <h5 id="imc-calclated-card-date-of-creation">${new Date().toDateString(record.recording_date)}</h5>
             </div>
-            <h3>${data.comment}</h3>
+            <h3>${record.comment || ''}</h3>
         </div>
         `;
-        lastIMCsCalculatedContainer.insertAdjacentHTML("beforeend", html);
+        lastIMCsCalculatedContainer.insertAdjacentHTML("beforeend", recordElement);
     });
 }
-else {
+
+function noRecordsFound() {
     lastImcsCalculatedMenu.removeChild(lastImcsCalculatedH3);
     lastImcsCalculatedMenu.removeChild(seeAllCalculatedIMCsBtn);
     lastIMCsCalculatedContainer.insertAdjacentHTML("beforeend", '<h3 id="no-calculated-imc-found-h3">Aucuns IMC calculés trouvés, veuillez calculer votre premier IMC pour afficher un premier résultat</h3>');
 }
 
-function calculateHealthScore() {
+function calculateHealthScore(imc) {
     let healthScore = 0;
 
-    let imcs = getData(1);
-    if (imcs.length > 0) {
-        // Got the calculated IMC from the latest data saved in the localStorage
-        let imc = imcs[0].calculatedIMC;
-
-        // Calculate the health score (0 to 100 as the answer)
-        let imcOpt = 21.75;
-        let sigma = imc < imcOpt ? 4.2 : 7.0;
-        let score = 100 * Math.exp(-Math.pow(imc - imcOpt, 2) / (2 * Math.pow(sigma, 2)));
-        healthScore = Math.round(score);
-    }
+    // Calculate the health score (0 to 100 as the answer)
+    let imcOpt = 21.75;
+    let sigma = imc < imcOpt ? 4.2 : 7.0;
+    let score = 100 * Math.exp(-Math.pow(imc - imcOpt, 2) / (2 * Math.pow(sigma, 2)));
+    healthScore = Math.round(score);
 
     // Force update the width of the "healthScoreBarFilling" div with "healthScore%" (width: 0% to 100% !important)
     healthScoreBarFilling.style.setProperty("width", `${healthScore}%`, "important");

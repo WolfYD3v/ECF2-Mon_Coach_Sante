@@ -1,8 +1,13 @@
 import { tryInitHeader } from "../compenents/header.js";
 import { loadHTML } from "../load_html.js";
-import { getData, testLocalStorageManager } from "../local_storage_manager.js";
+import { apiRequestSender } from "../api_request_sender.js";
+import { authFetch } from "../utils/api.js";
 
 
+
+let allCalculatedIMCsContainer = document.getElementById("all-calculated-imcs-container");
+
+const DATE = new Date();
 
 async function init() {
     await Promise.all([
@@ -13,64 +18,36 @@ async function init() {
 }
 
 await init();
-
-let allCalculatedIMCsContainer = document.getElementById("all-calculated-imcs-container");
-let data = getData();
-let latestEntriesCount = 5;
-
-if (data.length > 0) {
-    let imcCalculatedOldDayOfCreation = getImcCalculatedDayOfCreation(data[0]);
-
-    let dataToUse = [];
-    for (let idx = 0; idx < data.length; idx++) {
-        let dataEntry = data[idx];
-        let dataEntryImcCalculatedDayOfCreation = getImcCalculatedDayOfCreation(dataEntry);
-        if (dataEntryImcCalculatedDayOfCreation != imcCalculatedOldDayOfCreation) {
-            allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", createDaySection(dataToUse, imcCalculatedOldDayOfCreation));
-            imcCalculatedOldDayOfCreation = dataEntryImcCalculatedDayOfCreation;
-            dataToUse = [];
-        }
-        else {
-            dataToUse.push(dataEntry);
-        }
+initRecords();
+async function initRecords() {
+    let data = await authFetch('/user/records');
+    console.log(data);
+    let records = data.output;
+    if (records && records.length > 0) {
+        console.log(records);
+        createRecordElements(records);
     }
-    allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", createDaySection(dataToUse, imcCalculatedOldDayOfCreation));
+    else { noRecordsFound(); }
 }
-else {
+
+function createRecordElements(records) {
+    records.forEach(record => {
+        let recordElement = `
+        <div class="imc-calclated-card lastest-imc-calclated-card">
+            <div>
+                <h3>${record.imc}</h3>
+                <h5 id="imc-calclated-card-date-of-creation">${DATE.toDateString(record.recording_date)}</h5>
+            </div>
+            <h3>${record.comment || ''}</h3>
+        </div>
+        `;
+        allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", recordElement);
+    });
+}
+
+function noRecordsFound() {
     allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", `
         <h3 id="no-calculated-imc-found-h3">Aucuns IMC calculés trouvés, veuillez calculer votre premier IMC pour afficher un premier résultat</h3>
         <a href="calculate_imc.html" class="button">Calculer mon IMC</a>
     `);
-}
-
-function getImcCalculatedDayOfCreation(dataEntry) {
-    return String(dataEntry.dateOfCalculation.split("-")[0])
-}
-
-function createDaySection(dataRelated = [], day) {
-    let cardsHTML = ``;
-    for (let dataRelatedEntry of dataRelated) {
-        let mainDivClasses = "imc-calclated-card";
-        if (latestEntriesCount > 0) {
-            mainDivClasses += " lastest-imc-calclated-card";
-            latestEntriesCount--;
-        }
-        cardsHTML += `
-            <div class="${mainDivClasses}">
-                <div>
-                    <h3>${dataRelatedEntry.calculatedIMC}</h3>
-                    <h5 id="imc-calclated-card-date-of-creation">${dataRelatedEntry.dateOfCalculation}</h5>
-                </div>
-                <h3>${dataRelatedEntry.comment}</h3>
-            </div>
-        `;
-    }
-
-    let dayHTMLSection = `
-        <div class="all-calculated-imcs-day-section">
-            <h3>${day}</h3>
-            ${cardsHTML}
-        </div>
-    `;
-    return dayHTMLSection
 }

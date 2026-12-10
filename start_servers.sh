@@ -1,4 +1,4 @@
 cd frontend/
-python3 -m http.server &
+./start_local_server.sh
 cd ../backend/
 npm start &

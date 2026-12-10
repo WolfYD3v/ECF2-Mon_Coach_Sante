@@ -16,10 +16,10 @@
             <form id="calculate-imc-form" class="popup" action="#" novalidate>
                 <fieldset>
                     <label for="calculate-imc-form-height-input">Taille (m) *</label>
-                    <input type="number" name="calculate-imc-form-height-input" id="calculate-imc-form-height-input" step="0.01" minlength="1" maxlength="10" inputmode="numeric" required>
+                    <input type="number" name="calculate-imc-form-height-input" id="calculate-imc-form-height-input" min="0.50" max="2.50" step="0.01" minlength="1" maxlength="10" inputmode="numeric" required>
                     <div style="height: 10px;"></div>
                     <label for="calculate-imc-form-weight-input">Poids (kg) *</label>
-                    <input type="number" name="calculate-imc-form-weight-input" id="calculate-imc-form-weight-input" step="0.01" minlength="1" maxlength="10" inputmode="numeric" required>
+                    <input type="number" name="calculate-imc-form-weight-input" id="calculate-imc-form-weight-input" min="20.00" max="350.00" step="0.01" minlength="1" maxlength="10" inputmode="numeric" required>
                 </fieldset>
                 <button id="calculate-imc-form-btn" class="button">Calculer<br>mon IMC</button>
             </form>

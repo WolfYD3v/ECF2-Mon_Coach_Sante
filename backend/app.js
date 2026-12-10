@@ -95,8 +95,18 @@ app.route('/user')
         const token = await apiAuth.login(req.query.pseudonyme, req.query.password, res);
         res.send(token);
     })
+    app.route('/user/refresh_login').post(async (req, res) => {
+        const token = req.cookies?.refresh_token;
+        if (!token) { return res.status(401).json({ message: 'No refresh token' }); }
+        try {
+            const decoded = jwt.verify(token, REFRESH_SECRET);
+            // Vérifier en base que le token n'est pas révoqué, puis émettre un nouvel access token
+            const newAccessToken = jwt.sign({ userId: decoded.userId }, ACCESS_SECRET, { expiresIn: '15m' });
+            return res.json({ accessToken: newAccessToken });
+        } catch { return res.status(401).json({ message: 'Invalid refresh token' }); }
+    })
     app.route('/user/records').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = `SELECT r.id, r.recording_date, r.weight, r.height, r.imc, r.comment FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)};`;
+        const query = `SELECT r.id, r.recording_date, r.weight, r.height, r.imc, r.comment FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} ORDER BY r.recording_date DESC;`;
         const data = await database.fetchData(query);
         res.send(data);
     })
