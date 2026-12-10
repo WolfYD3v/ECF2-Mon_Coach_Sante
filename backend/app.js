@@ -83,7 +83,6 @@ app.route('/users')
 //   - fetch user informations (with his id in the request header)
 //   - allow the user to get his JWT token (with his credentials)
 //   - fetch user records (with his id in the request header)
-//   - fetch user objectives (with his id in the request header)
 // ------------------------------------------------------------------
 app.route('/user')
     .get(apiAuth.jwtMiddleware, async(req, res) => {
@@ -107,11 +106,6 @@ app.route('/user')
     })
     app.route('/user/records').get(apiAuth.jwtMiddleware, async(req, res) => {
         const query = `SELECT r.id, r.recording_date, r.weight, r.height, r.imc, r.comment FROM public.records r WHERE r.user_id = ${getUserIDFromRequestHeaders(req)} ORDER BY r.recording_date DESC;`;
-        const data = await database.fetchData(query);
-        res.send(data);
-    })
-    app.route('/user/objectives').get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = `SELECT o.id, ot.name AS type_name, ot.description AS type_description, o.begin_date, o.end_date, o.match_value, os.name AS status FROM public.objectives o JOIN objective_status os ON os.id = o.status_id JOIN objective_types ot ON ot.id = o.type_id WHERE o.user_id = ${getUserIDFromRequestHeaders(req)};`;
         const data = await database.fetchData(query);
         res.send(data);
     });
@@ -176,47 +170,3 @@ app.route('/record')
         const answer = await database.updateData(query);
         res.send(answer);
     });
-
-
-
-// ------------------------------------------------------------------
-// API OBJECTIVE ROUTE
-//
-//   - fetch every objectives created by a user (with his id in the
-//          request header)
-//   - create a new objective, associated to a user (with his id in
-//          the request header)
-//   - delete a user record from the database (with the id of a user
-//          in the request header, and the id of the objective)
-// ------------------------------------------------------------------
-app.route('/objective')
-    .get(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = `SELECT o.id, ot.name AS type_name, ot.description AS type_description, o.begin_date, o.end_date, o.match_value, os.name AS status FROM public.objectives o JOIN objective_status os ON os.id = o.status_id JOIN objective_types ot ON ot.id = o.type_id WHERE o.user_id = ${getUserIDFromRequestHeaders(req)} AND o.id = ${req.query.objective_id};`;
-        const data = await database.fetchData(query);
-        res.send({ output: data.output[0] });
-    })
-    .post(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = `INSERT INTO public.objectives(user_id, type_id, begin_date, end_date, match_value, status_id) VALUES (${getUserIDFromRequestHeaders(req)}, ${req.query.type_id}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + '${req.query.duration}', ${req.query.match_value}, ${req.query.status_id});`;
-        const data = await database.updateData(query);
-        res.send(data);
-    })
-    .delete(apiAuth.jwtMiddleware, async(req, res) => {
-        const query = `DELETE FROM public.objectives o WHERE o.user_id = ${getUserIDFromRequestHeaders(req)} AND o.id = ${req.query.objective_id};`;
-        const data = await database.updateData(query);
-        res.send(data);
-    });
-
-// ------------------------------------------------------------------
-// API GIVE UP OBJECTIVE ROUTE
-//
-//   - update the value of public.objective_status 'status_id'
-//          to the id of an entry of public.objective_status
-//          (where the name is 'abandonné') of an objective 
-//          (with the id of a user in the request header, and the
-//           id of the objective)
-// ------------------------------------------------------------------
-app.route('/objective/giveup').post(apiAuth.jwtMiddleware, async(req, res) => {
-    const query = `UPDATE public.objectives SET status_id = 4 WHERE user_id = ${getUserIDFromRequestHeaders(req)} AND id = ${req.query.objective_id};`;
-    const data = await database.updateData(query);
-    res.send(data);
-});
