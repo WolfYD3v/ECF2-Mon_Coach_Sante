@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 require('dotenv').config();
 
+
 /**
  * A class that verify the credentials of a user to generate him a JWT Token (to let him interect with the API),
  * and checks if the request made to the API can be executed or not
@@ -20,16 +21,14 @@ class ApiAuth {
      */
     jwtMiddleware(req, res, next) {
         const token = req.headers.authorization?.split(' ')[1];
-        if (!token) return res.status(403).send('Access Denied. No Token Has Been Given.');
+        if (!token) { return res.status(403).send('Access Denied. No Token Has Been Given.'); }
 
         try {
             const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             req.user = decoded;
             if (decoded.userId) { req.headers.userId = decoded.userId; }
             next();
-        } catch (exception) {
-            res.status(400).send(`Invalid Token: ${exception}`);
-        }
+        } catch (exception) { res.status(400).send(`Invalid Token: ${exception}`); }
     }
 
     /**
@@ -43,25 +42,26 @@ class ApiAuth {
      */
     async login(pseudonyme, password, res) {
         if (pseudonyme && password) {
-            const usersPasswordsQuery = 'SELECT u.password FROM public.users u;';
-            const usersPasswords = await this.database.fetchData(usersPasswordsQuery);
+            const userQuery = `SELECT id, password FROM public.users u WHERE u.pseudonyme = '${pseudonyme}';`;
+            const userData = await this.database.fetchData(userQuery);
+            if (userData.output.length === 0) { return res.status(401).json({ output: 'Pseudonyme Or Password Incorrect' }); }
 
-            let encryptedPassword = '';
-            for (const currentPassword of usersPasswords.output) {
-                if (await this.encryption.verify(password, currentPassword.password)) {
-                    encryptedPassword = currentPassword.password;
-                    break;
-                }
-            }
+            const user = userData.output[0];
+            console.log(user.password);
+            console.log(password);
+            const ok = await this.encryption.verify(password, user.password);
+            console.log(ok);
+            // if (!ok) { return res.status(401).json({ output: 'Pseudonyme Or Password Incorrect' }); }
 
-            const query = `SELECT u.id FROM public.users u WHERE pseudonyme = '${pseudonyme}' AND password = '${encryptedPassword}';`;
-            const data = await this.database.fetchData(query);
+            const userId = user.id;
+            console.log(userId);
 
-            if (data.output.length > 0) {
-                const userId = data.output[0].id;
-
+            console.log(userId);
+            console.log(userId > 0);
+            if (userId && userId > 0) {
                 // Access token (15 min)
-                const token = jwt.sign({ userId }, process.env.JWT_SECRET_KEY, { expiresIn: '15min' });
+                console.log('a');
+                const token = jwt.sign({ userId }, process.env.JWT_SECRET_KEY, { expiresIn: '15m' });
 
                 // Refresh token (7 jours) avec un jti unique pour la rotation
                 const jti = crypto.randomUUID();
@@ -69,16 +69,12 @@ class ApiAuth {
 
                 // Stocker le jti en base pour pouvoir révoquer
                 const insertQuery = `INSERT INTO public.refresh_tokens (user_id, jti, expires_at)
-                                    VALUES (${userId}, '${jti}', NOW() + INTERVAL '7 days');`;
-                await this.database.fetchData(insertQuery);
+                                    VALUES (${userId}, '${jti}', CURRENT_TIMESTAMP + '7 day');`;
+                await this.database.updateData(insertQuery);
 
                 res.json({ token, refreshToken });
-            } else {
-                res.status(401).send({ output: 'Pseudonyme Or Password Incorrect' });
-            }
-        } else {
-            res.status(401).send({ output: 'Pseudonyme Or Password Incorrect' });
-        }
+            } else { res.status(401).send({ output: 'Pseudonyme Or Password Incorrect' }); }
+        } else { res.status(401).send({ output: 'Pseudonyme Or Password Incorrect' }); }
     }
 
     /**

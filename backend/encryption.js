@@ -2,7 +2,7 @@
  * A class to encrypt String data, or verify if a hash contains some data in it.
  */
 class Encryption {
-    bcrypt = require('bcrypt');
+    bcrypt = require('bcryptjs');
     salt = 12;
 
     /**
@@ -15,8 +15,10 @@ class Encryption {
      */
     async encrypt(dataToEncrypt) {
         console.log(dataToEncrypt);
+        console.log(this.salt);
         if (!dataToEncrypt || typeof(dataToEncrypt) !== 'string') { throw new Error('Actual Data To Encrypt Must Be Sent As A String'); }
-        return this.bcrypt.hash(dataToEncrypt, this.salt)
+        const hash = await this.bcrypt.hash(dataToEncrypt, this.salt);
+        return hash
     }
 
     /**
@@ -32,7 +34,9 @@ class Encryption {
     async verify(dataToCompare, hash) {
         if (!dataToCompare || typeof(dataToCompare) !== 'string') { throw new Error('Actual Data To Compare Must Be Sent As A String'); }
         if (!hash || typeof(hash) !== 'string') { throw new Error('Actual Hash Must Be Sent As A String'); }
-        return this.bcrypt.compare(dataToCompare, hash)
+        const ok = await this.bcrypt.compare(dataToCompare, hash);
+        console.log(ok);
+        return ok
     }
 }
 

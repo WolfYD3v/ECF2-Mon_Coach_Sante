@@ -6,7 +6,6 @@
     <title>Mon Coach Santé</title>
     <link rel="stylesheet" href="style/style.css">
     <link rel="stylesheet" href="style/pages/index.css">
-    <link rel="manifest" href="manifest.json">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
@@ -14,13 +13,19 @@
     <div id="container">
         <a href="login_page.html">login</a>
         <h1>CREATE ACCOUNT FORM</h1>
-        <form method="get" action="localhost:3000/user/login">
-            <input type="text" name="pseudonyme-input" id="pseudonyme-input">
-            <input type="text" name="password-input" id="password-input">
-            <input type="button" id="submit-button" value="CREATE_ACCOUNT">
+        <form method="get" id="create-account-form" novalidate>
+            <fieldset>
+                <label for="email-input">email</label>
+                <input type="email" name="email-input" id="email-input" required>
+                <label for="pseudonyme-input">pseudo</label>
+                <input type="text" name="pseudonyme-input" id="pseudonyme-input" required>
+                <label for="password-input">password</label>
+                <input type="text" name="password-input" id="password-input" required>
+            </fieldset>
+            <input type="submit" id="submit-button" value="CREATE_ACCOUNT">
         </form>
     </div>
 
-    <script src="js/pages/login_page.js" type="module"></script>
+    <script src="js/pages/create_account_page.js" type="module"></script>
 </body>
 </html>

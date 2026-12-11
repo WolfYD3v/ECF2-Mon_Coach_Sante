@@ -6,6 +6,7 @@ class FormManager {
     
     initForm(formElementId, submitCallback) {
         this.formElement = document.getElementById(formElementId);
+        console.log(this.formElement);
         this.formFields = document.querySelectorAll("input[required], textarea[required]");
         this.initListeners(submitCallback);
 

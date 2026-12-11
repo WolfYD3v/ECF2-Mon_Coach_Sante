@@ -1,7 +1,7 @@
 import { tryInitHeader } from "../compenents/header.js";
 import { loadHTML } from "../load_html.js";
 import { apiRequestSender } from "../api_request_sender.js";
-import { authFetch } from "../utils/api.js";
+import { authRequest } from "../utils/api.js";
 
 
 
@@ -20,7 +20,7 @@ async function init() {
 await init();
 initRecords();
 async function initRecords() {
-    let data = await authFetch('/user/records');
+    let data = await authRequest('/user/records');
     console.log(data);
     let records = data.output;
     if (records && records.length > 0) {

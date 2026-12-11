@@ -1,6 +1,6 @@
 import { tryInitHeader } from "../compenents/header.js";
-import { loadHTML } from "../load_html.js";
-import { authFetch } from "../utils/api.js";
+import { loadHTML } from "../utils/load_html.js";
+import { authRequest } from "../utils/api.js";
 
 
 
@@ -30,7 +30,7 @@ let currentHealthScore = document.getElementById("current-health-score");
 initRecords();
 
 async function initRecords() {
-    let data = await authFetch('/user/records');
+    let data = await authRequest('/user/records');
     let allRecords = data.output;
     if (allRecords && allRecords.length > 0) {
         let records = [];

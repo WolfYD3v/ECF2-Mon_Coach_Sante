@@ -1,11 +1,12 @@
-import { tokenManager } from '../token_manager.js';
+import { tokenManager } from './token_manager.js';
 
 const API_BASE = 'http://localhost:3000';
 
-export async function authFetch(url, options = {}) {
+export async function authRequest(url, options = {}) {
     options.headers = options.headers || {};
     const token = tokenManager.tryGetToken();
     if (token) { options.headers.Authorization = `Bearer ${token}`; }
+    console.log(options);
 
     let res = await fetch(`${API_BASE}${url}`, options);
 
@@ -15,7 +16,8 @@ export async function authFetch(url, options = {}) {
         if (refreshed) {
             options.headers.Authorization = `Bearer ${refreshed.token}`;
             res = await fetch(`${API_BASE}${url}`, options);
-        } else { window.location.href = '/login_page.html'; }
+        }
+        else { window.location.href = '/login_page.html'; }
     }
     return await res.json();
 }

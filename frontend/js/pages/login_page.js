@@ -1,5 +1,5 @@
-import { login } from '../login.js';
-import { formManager } from '../form_manager.js';
+import { login } from '../utils/login.js';
+import { formManager } from '../utils/form_manager.js';
 
 let pseudonymeInput = document.getElementById('pseudonyme-input');
 let passwordInput = document.getElementById('password-input');
@@ -25,7 +25,8 @@ function toggleLoginForm(value = true) {
 async function startLogin() {
     toggleLoginForm(false);
     const success = await login(pseudonymeInput.value, passwordInput.value);
-    if (success.success) { document.location.href = './index.html'; }
+    console.log(success);
+    if (success.success) { window.location.href = './index.html'; }
     else { loginErrorCallback(success.message); }
 }
 

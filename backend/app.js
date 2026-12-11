@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
 const { encryption } = require('./encryption');
@@ -99,7 +100,6 @@ app.route('/user')
         if (!token) { return res.status(401).json({ message: 'No refresh token' }); }
         try {
             const decoded = jwt.verify(token, REFRESH_SECRET);
-            // Vérifier en base que le token n'est pas révoqué, puis émettre un nouvel access token
             const newAccessToken = jwt.sign({ userId: decoded.userId }, ACCESS_SECRET, { expiresIn: '15m' });
             return res.json({ accessToken: newAccessToken });
         } catch { return res.status(401).json({ message: 'Invalid refresh token' }); }
