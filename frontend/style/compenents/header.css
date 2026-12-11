@@ -77,13 +77,23 @@ header {
     width: 30px;
     height: 30px;
 }
+
+.buttons-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 5px;
+}
+
 #header-mobile-burger-menu {
     padding: 15px 7px 7px 7px;
-    display: none;
-}
-#header-mobile-burger-menu button {
     width: 100%;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
 }
+#header-mobile-burger-menu button { width: 100%; }
 
 
 @media (max-width: 768px) {
