@@ -35,7 +35,10 @@ async function initRecords() {
     if (allRecords && allRecords.length > 0) {
         let records = [];
         let recordIdx = 0;
-        while (records.length < 5) { records.push(allRecords[recordIdx++]); }
+        while (records.length < 5) {
+            records.push(allRecords[recordIdx++]);
+            if (allRecords.length <= records.length) { break }
+        }
         allRecords = [];
         createRecordElements(records);
         calculateHealthScore(records[0].imc);

@@ -13,7 +13,6 @@ let maxWeightStat = document.getElementById('max-weight-stat');
 let averageWeightStat = document.getElementById('average-weight-stat');
 let evolutionStat = document.getElementById('evolution-stat');
 
-
 const DATE = new Date();
 
 async function init() {
@@ -33,7 +32,7 @@ async function initRecords() {
     if (records && records.length > 0) {
         console.log(records);
         createRecordElements(records);
-        initStats(records);
+        updateStats(records);
     }
     else { noRecordsFound(); }
 }
@@ -41,30 +40,44 @@ async function initRecords() {
 function createRecordElements(records) {
     records.forEach(record => {
         let recordElement = `
-        <div class="imc-calclated-card lastest-imc-calclated-card">
-            <div>
-                <h3>${record.imc}</h3>
-                <h5 id="imc-calclated-card-date-of-creation">${DATE.toDateString(record.recording_date)}</h5>
+        <div class="calculated-imc-card-container">
+            <div class="imc-calclated-card lastest-imc-calclated-card">
+                <div>
+                    <h3>${record.imc}</h3>
+                    <h5 id="imc-calclated-card-date-of-creation">${DATE.toDateString(record.recording_date)}</h5>
+                </div>
+                <h3>${record.comment || ''}</h3>
             </div>
-            <h3>${record.comment || ''}</h3>
+            <a class="button delete-record-btn">X</a>
         </div>
         `;
         allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", recordElement);
     });
+
+    let deleteRecordButtons = document.querySelectorAll('.delete-record-btn');
+    deleteRecordButtons.forEach((button, idx) => {
+        button.addEventListener('click', async() => {
+            console.log(records[idx].id);
+            await authRequest(`/record?record_id=${records[idx].id}`, {
+                method: 'DELETE',
+            });
+            button.parentElement.remove();
+            window.location.reload();
+        });
+    })
 }
 
 function noRecordsFound() {
     allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", `
         <h3 id="no-calculated-imc-found-h3">Aucuns IMC calculés trouvés, veuillez calculer votre premier IMC pour afficher un premier résultat</h3>
-        <a href="calculate_imc.html" class="button">Calculer mon IMC</a>
     `);
 }
 
-function initStats(records) {
-    const weightStats = getWeightStats(records);
+function updateStats(records) {
     if (records[0]) {
         currentImcStat.innerText = records[0].imc;
         currentCategoryStat.innerText = records[0].comment || '';
+        let weightStats = getWeightStats(records);
         minWeightStat.innerText = String(weightStats.min);
         maxWeightStat.innerText = String(weightStats.max);
         averageWeightStat.innerText = String(weightStats.avg);
@@ -86,7 +99,7 @@ function getWeightStats(records) {
 }
 
 function calculateEvolution(records) {
-    if (records.lenght < 2) { return '' }
+    if (records.length < 2) { return '' }
     let evolutionArgs = '';
 
     let weightDiff = Math.round(Math.abs(records[1].weight - records[0].weight));
