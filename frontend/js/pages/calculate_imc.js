@@ -1,4 +1,4 @@
-import { updateLocalStorage, BASE_JSON_FILE_IMC_CALCULATED_ENTRY } from "../local_storage_manager.js";
+import { authRequest } from '../utils/api.js'
 
 const FORM_FIELD_INVALID_CLASS = "form-field-invalid";
 const IMC_STEPS_FOR_COMMENT = {
@@ -95,7 +95,10 @@ async function calculateAndSaveIMC() {
     let imc = calculateIMC();
     let comment = getComment(imc);
     let advice = IMC_STEPS_FOR_ADVICE[comment];
-    await updateLocalStorage(BASE_JSON_FILE_IMC_CALCULATED_ENTRY(imc, comment));
+    await authRequest(
+        `/record?weight=${Number(calculateImcFormWeightInput.value)}&height=${Number(calculateImcFormHeightInput.value)}&imc=${imc}&comment=${comment}`,
+        { method: 'POST', }
+    );
 
     // Display again the button to leave the page, with the text changed
     form.classList.toggle("popup");

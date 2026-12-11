@@ -1,11 +1,18 @@
 import { tryInitHeader } from "../compenents/header.js";
-import { loadHTML } from "../load_html.js";
-import { apiRequestSender } from "../api_request_sender.js";
+import { loadHTML } from "../utils/load_html.js";
 import { authRequest } from "../utils/api.js";
 
 
 
 let allCalculatedIMCsContainer = document.getElementById("all-calculated-imcs-container");
+
+let currentImcStat = document.getElementById('current-imc-stat');
+let currentCategoryStat = document.getElementById('current-category-stat');
+let minWeightStat = document.getElementById('min-weight-stat');
+let maxWeightStat = document.getElementById('max-weight-stat');
+let averageWeightStat = document.getElementById('average-weight-stat');
+let evolutionStat = document.getElementById('evolution-stat');
+
 
 const DATE = new Date();
 
@@ -26,6 +33,7 @@ async function initRecords() {
     if (records && records.length > 0) {
         console.log(records);
         createRecordElements(records);
+        initStats(records);
     }
     else { noRecordsFound(); }
 }
@@ -50,4 +58,44 @@ function noRecordsFound() {
         <h3 id="no-calculated-imc-found-h3">Aucuns IMC calculés trouvés, veuillez calculer votre premier IMC pour afficher un premier résultat</h3>
         <a href="calculate_imc.html" class="button">Calculer mon IMC</a>
     `);
+}
+
+function initStats(records) {
+    const weightStats = getWeightStats(records);
+    if (records[0]) {
+        currentImcStat.innerText = records[0].imc;
+        currentCategoryStat.innerText = records[0].comment || '';
+        minWeightStat.innerText = String(weightStats.min);
+        maxWeightStat.innerText = String(weightStats.max);
+        averageWeightStat.innerText = String(weightStats.avg);
+        evolutionStat.innerHTML = calculateEvolution(records);
+    }
+}
+
+function getWeightStats(records) {
+    let minWeight = 999.9;
+    let maxWeight = 0.0;
+    let totalWeight = 0.0;
+    records.forEach(record => {
+        totalWeight += record.weight;
+        if (record.weight < minWeight) { minWeight = record.weight; }
+        if (record.weight > maxWeight) { maxWeight = record.weight; }
+    });
+
+    return { min: minWeight, max: maxWeight, avg: totalWeight / records.length }
+}
+
+function calculateEvolution(records) {
+    if (records.lenght < 2) { return '' }
+    let evolutionArgs = '';
+
+    let weightDiff = Math.round(Math.abs(records[1].weight - records[0].weight));
+    if (weightDiff > 0) { evolutionArgs += `<li>${weightDiff} kg de perdu</li>`; }
+    else { evolutionArgs += `<li>${weightDiff} kg de gagné</li>`; }
+
+    let imcDiff = Math.round(Math.abs(records[1].imc - records[0].imc));
+    if (imcDiff > 0) { evolutionArgs += `<li>imc diminué de ${imcDiff}</li>`; }
+    else { evolutionArgs += `<li>imc augmenté de ${imcDiff}</li>`; }
+
+    return `<ul>${evolutionArgs}</ul>`;
 }
