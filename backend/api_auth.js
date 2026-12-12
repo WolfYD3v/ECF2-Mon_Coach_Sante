@@ -47,29 +47,17 @@ class ApiAuth {
             if (userData.output.length === 0) { return res.status(401).json({ output: 'Pseudonyme Or Password Incorrect' }); }
 
             const user = userData.output[0];
-            console.log(user.password);
-            console.log(password);
             const ok = await this.encryption.verify(password, user.password);
-            console.log(ok);
-            // if (!ok) { return res.status(401).json({ output: 'Pseudonyme Or Password Incorrect' }); }
 
             const userId = user.id;
-            console.log(userId);
-
-            console.log(userId);
-            console.log(userId > 0);
             if (userId && userId > 0) {
-                // Access token (15 min)
-                console.log('a');
                 const token = jwt.sign({ userId }, process.env.JWT_SECRET_KEY, { expiresIn: '15m' });
 
-                // Refresh token (7 jours) avec un jti unique pour la rotation
+                // refresh token: stays valid for 7 days with a unique jti unique for when it will be updated rotation
                 const jti = crypto.randomUUID();
                 const refreshToken = jwt.sign({ userId, jti }, process.env.JWT_REFRESH_SECRET_KEY, { expiresIn: '7d' });
 
-                // Stocker le jti en base pour pouvoir révoquer
-                const insertQuery = `INSERT INTO public.refresh_tokens (user_id, jti, expires_at)
-                                    VALUES (${userId}, '${jti}', CURRENT_TIMESTAMP + '7 day');`;
+                const insertQuery = `INSERT INTO public.refresh_tokens (user_id, jti, expires_at) VALUES (${userId}, '${jti}', CURRENT_TIMESTAMP + '7 day');`;
                 await this.database.updateData(insertQuery);
 
                 res.json({ token, refreshToken });
@@ -78,8 +66,8 @@ class ApiAuth {
     }
 
     /**
-     * Vérifie le refresh token, le révoque (rotation), et émet un nouveau access token.
-     * @param {Object} req - request object (le refresh token est lu du cookie via ta classe séparée)
+     * Check the validity of a refresh token, makes it non-valid, and creates a access token.
+     * @param {Object} req - request object
      * @param {Object} res - response object
      */
     async refreshToken(req, res) {
@@ -90,7 +78,6 @@ class ApiAuth {
             const decoded = jwt.verify(oldRefreshToken, process.env.JWT_REFRESH_SECRET_KEY);
             const { userId, jti } = decoded;
 
-            // Vérifier que le jti existe encore en base (pas révoqué)
             const checkQuery = `SELECT 1 FROM public.refresh_tokens WHERE jti = '${jti}' AND expires_at > NOW();`;
             const check = await this.database.fetchData(checkQuery);
 
@@ -98,14 +85,11 @@ class ApiAuth {
                 return res.status(401).send({ output: 'Refresh Token Revoked or Expired' });
             }
 
-            // Révoquer l'ancien (rotation)
             const revokeQuery = `DELETE FROM public.refresh_tokens WHERE jti = '${jti}';`;
-            await this.database.fetchData(revokeQuery);
+            await this.database.updateData(revokeQuery);
 
-            // Nouveau access token
             const newToken = jwt.sign({ userId }, process.env.JWT_SECRET_KEY, { expiresIn: '15min' });
 
-            // Nouveau refresh token (rotation)
             const newJti = crypto.randomUUID();
             const newRefreshToken = jwt.sign({ userId, jti: newJti }, process.env.JWT_REFRESH_SECRET_KEY, { expiresIn: '7d' });
 
