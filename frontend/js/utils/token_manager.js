@@ -59,11 +59,10 @@ class TokenManager {
         if (!refreshToken) return null;
 
         try {
-            const res = await fetch(`${apiBase}/user/refresh_login`, {
+            const res = await fetch(`${apiBase}/user/refresh_login?refreshToken=${refreshToken}`, {
                 method: 'POST',
                 credentials: 'include', // envoie le cookie
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ refreshToken })
             });
 
             if (!res.ok) {

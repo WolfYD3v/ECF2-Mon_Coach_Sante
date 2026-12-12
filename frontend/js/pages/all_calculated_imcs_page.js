@@ -48,7 +48,7 @@ function createRecordElements(records) {
                 </div>
                 <h3>${record.comment || ''}</h3>
             </div>
-            <a class="button delete-record-btn">X</a>
+            <a class="button delete-record-btn">🗑</a>
         </div>
         `;
         allCalculatedIMCsContainer.insertAdjacentHTML("beforeend", recordElement);

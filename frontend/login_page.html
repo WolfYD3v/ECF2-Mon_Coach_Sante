@@ -5,22 +5,31 @@
     <meta name="viewport" content="initial-scale=1.0">
     <title>Mon Coach Santé</title>
     <link rel="stylesheet" href="style/style.css">
-    <link rel="stylesheet" href="style/pages/index.css">
+    <link rel="stylesheet" href="style/pages/login_page.css">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
     <div id="header-container"></div>
+    <div id="background"></div>
     <div id="container">     
-        <h1>LOGIN FORM</h1>
-        <form id="login-form" action="#" novalidate>
+        <h1>Connectez-vous à votre compte !</h1>
+        <form id="login-form" novalidate>
             <fieldset>
-                <label for="pseudonyme-input">pseudo</label>
-                <input type="text" name="pseudonyme-input" id="pseudonyme-input" required>
-                <label for="password-input">password</label>
-                <input type="text" name="password-input" id="password-input" required>
+                <legend><i>Champs à remplir</i></legend>
+                <fieldset>
+                    <label for="pseudonyme-input">pseudonyme</label>
+                    <input type="text" name="pseudonyme-input" id="pseudonyme-input" required>
+                </fieldset>
+                <fieldset>
+                    <label for="password-input">password</label>
+                    <input type="password" name="password-input" id="password-input" required>
+                </fieldset>
             </fieldset>
             
-            <button type="submit" id="submit-button" class="button">LOGIN</button>
+            <div>
+                <button type="submit" id="submit-button" class="button">Se connecter</button>
+                <a class="link" href="create_account_page.html"><u>créer un compte</u></a>
+            </div>
         </form>
     </div>
 

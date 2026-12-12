@@ -1,3 +1,4 @@
+require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const { database } = require('./database');
 const { apiAuth } = require('./api_auth');
@@ -66,8 +67,14 @@ app.get('/', async(req, res) => { res.send(''); });
 // ------------------------------------------------------------------
 app.route('/users')
     .post(async(req, res) => {
+        const birthDate = req.query.birth_date;
+        const referenceSize = req.query.reference_size;
+        let otherInfos = '';
+        if (birthDate) { otherInfos += `, birth_date`; }
+        if (referenceSize) { otherInfos += `, reference_size`; }
+
         const password = await encryption.encrypt(req.query.password);
-        const query = `INSERT INTO public.users(email, pseudonyme, password) VALUES ('${req.query.email}', '${req.query.pseudonyme}', '${password}');`;
+        const query = `INSERT INTO public.users(email, pseudonyme, password${otherInfos}) VALUES ('${req.query.email}', '${req.query.pseudonyme}', '${password}'${birthDate ? `,'${new Date(birthDate).toISOString()}'` : ''}${referenceSize ? `,${referenceSize}` : ''});`;
         const answer = await database.updateData(query);
         res.send(answer);
     })
@@ -95,12 +102,12 @@ app.route('/user')
         const token = await apiAuth.login(req.query.pseudonyme, req.query.password, res);
         res.send(token);
     })
-    app.route('/user/refresh_login').post(async (req, res) => {
+    app.route('/user/refresh_login').post(async(req, res) => {
         const token = req.cookies?.refresh_token;
         if (!token) { return res.status(401).json({ message: 'No refresh token' }); }
         try {
-            const decoded = jwt.verify(token, REFRESH_SECRET);
-            const newAccessToken = jwt.sign({ userId: decoded.userId }, ACCESS_SECRET, { expiresIn: '15m' });
+            const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET_KEY);
+            const newAccessToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_SECRET_KEY, { expiresIn: '15m' });
             return res.json({ accessToken: newAccessToken });
         } catch { return res.status(401).json({ message: 'Invalid refresh token' }); }
     })

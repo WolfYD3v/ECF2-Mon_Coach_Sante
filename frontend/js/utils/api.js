@@ -2,12 +2,11 @@ import { tokenManager } from './token_manager.js';
 
 const API_BASE = 'http://localhost:3000';
 
-export async function authRequest(url, options = {}) {
+export async function authRequest(url, options = {}, noTokenRequire = true) {
     options.headers = options.headers || {};
     const token = tokenManager.tryGetToken();
-    if (token) {
+    if (token || noTokenRequire) {
         options.headers.Authorization = `Bearer ${token}`;
-        console.log(options);
 
         let res = await fetch(`${API_BASE}${url}`, options);
 

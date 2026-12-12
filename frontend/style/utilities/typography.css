@@ -37,6 +37,11 @@ label, p {
     color: var(--text-color);
     font-size: 1.15rem;
 }
+legend {
+    font-family: var(--text-font);
+    color: var(--text-color);
+    font-size: 1.1rem;
+}
 
 p { margin: 0px !important; }
 

@@ -5,7 +5,10 @@ import { authRequest } from '../utils/api.js';
 let emailInput = document.getElementById('email-input');
 let pseudonymeInput = document.getElementById('pseudonyme-input');
 let passwordInput = document.getElementById('password-input');
+let birthdateInput = document.getElementById('birthdate-input');
+let referenceHeightInput = document.getElementById('reference-height-input');
 let submitButton = document.getElementById('submit-button');
+let error = document.getElementById('error');
 
 document.addEventListener('DOMContentLoaded', async() => {
     formManager.initForm('create-account-form', createAccount);
@@ -28,11 +31,25 @@ function toggleLoginForm(value = true) {
 
 async function createAccount() {
     toggleLoginForm(false);
-    let e = await authRequest(`/users?email=${emailInput.value}&pseudonyme=${pseudonymeInput.value}&password='${passwordInput.value}'`, {
-        method: 'POST',
+    console.log(birthdateInput.value || '');
+    console.log(referenceHeightInput.value || '');
+    let requestOutput = await authRequest(`/users?email=${emailInput.value}&pseudonyme=${pseudonymeInput.value}&password='${passwordInput.value}'&birth_date=${birthdateInput.value || ''}&reference_size=${referenceHeightInput.value || ''}`, { method: 'POST' });
+    console.log(requestOutput);
+    if (userCredentialsValid(requestOutput.output)) { await startLogin(); }
+}
+
+function userCredentialsValid(data) {
+    let valid = true;
+    ['email', 'pseudonyme'].forEach(entry => {
+        if (data.includes(entry)) {
+            error.innerText = `${entry} déjà utilisé`;
+            toggleLoginForm(true);
+            valid = false;
+        }
     });
-    console.log(e);
-    await startLogin();
+    
+    valid ? error.style.display = 'none' : error.style.display = 'block';
+    return valid
 }
 
 async function startLogin() {

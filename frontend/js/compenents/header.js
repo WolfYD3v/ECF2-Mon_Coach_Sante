@@ -13,8 +13,8 @@ export async function tryInitHeader() {
         toggleheaderBurgerMenuBtn.addEventListener("click", toggleHeaderBurgerMenu);
         document.querySelectorAll(".header-delete-account-btn").forEach(headerDeleteAccountBtn => {
             headerDeleteAccountBtn.addEventListener("click", async() => {
-                tokenManager.clearAllTokens();
                 await authRequest(`/users`, { method: 'DELETE' });
+                tokenManager.clearAllTokens();
                 window.location.href = '/login_page.html';
             });
         });
