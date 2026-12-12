@@ -20,8 +20,8 @@ Installation pas-à-pas
 -
 Sur un VPS/serveur :
  1. Installer [PostgreSQL](https://www.postgresql.org/download/)
- 2. Cloner les fichiers du projet avec [Git](https://git-scm.com/install/) (à installé si pas fait) le dépôt sur Github, ou télécharger depuis ce dernier directement avec l'interface du site
-La commande de clonage, si usage de Git : `git clone xxx`
+ 2. Cloner les fichiers du projet avec [Git](https://git-scm.com/install/) (à installé si pas fait) le dépôt sur Github, ou télécharger depuis ce dernier directement avec l'interface du site: https://github.com/WolfYD3v/ECF2-Mon_Coach_Sante
+La commande de clonage, si usage de Git : `git clone https://github.com/WolfYD3v/ECF2-Mon_Coach_Sante.git`
  4. Installer [Node.js](https://nodejs.org/fr/download) , et npm si pas installé avec Node.js (quand Node est compilé à la source)
  5.  Aller dans le dossier `backend` du projet, et installer les dépendances de l'API
 Dans un terminal, ouvert à cet emplacement, taper la commande`npm install bcrypt bcryptjs cors dotenv express jsonwebtoken nodemon pg`, puis lancer la commande
