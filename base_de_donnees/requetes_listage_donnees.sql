@@ -16,7 +16,7 @@ FROM public.users u;
 SELECT u.id
 FROM public.users u
 WHERE u.pseudonyme = 'test_user1'
-AND u.password = 'test_user1\'s encrypted password';
+AND u.password = 'test_user1_password';
 
 -- Request to get all records stored of all the users, with their users pseudnyme
 -- (for admins)
