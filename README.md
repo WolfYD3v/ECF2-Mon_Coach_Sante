@@ -44,7 +44,7 @@ Il doit contenir les variables suivantes :
 Création de la base de données
 -
 
- 1. Avec le shell de PostgreSQL , ou avec un logiciel pour gérer les bases de données , créer la base de données avec un nom (à mettre comme valeur de la variable d'environnement `PG_DATABASE_PORT`)
+ 1. Avec le shell de PostgreSQL , ou avec un logiciel pour gérer les bases de données , créer la base de données avec un nom (à mettre comme valeur de la variable d'environnement `PG_DATABASE_NAME`)
  2. Selon la méthode utilisée pour créer la base de données, exécuter le contenu du fichier `/base_de_donnees/creer_base_de_donnees.sql` pour créer les tables
  3. Selon la méthode utilisée pour créer la base de données, exécuter le contenu du fichier `/base_de_donnees/jeu_dessai_base_de_donnees.sql` pour charger le jeu d'essai, et créer les comptes de test
 
