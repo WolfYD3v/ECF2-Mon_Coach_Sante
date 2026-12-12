@@ -1,24 +1,7 @@
 import { tryInitHeader } from "../compenents/header.js";
 import { loadHTML } from "../utils/load_html.js";
 import { authRequest } from "../utils/api.js";
-
-
-
-async function clearCacheStorage() {
-  if (!("caches" in window)) return;
-  const cacheNames = await caches.keys();
-  await Promise.all(cacheNames.map((name) => caches.delete(name)));
-}
-
-async function init() {
-    await clearCacheStorage();
-    await Promise.all([
-        loadHTML("compenents/header.html", "header-container"),
-    ]);
-    tryInitHeader();
-}
-
-await init();
+import { uploadRecordsFromLocalStorage } from "../utils/sync_local_storage.js";
 
 let lastIMCsCalculatedContainer = document.getElementById("last-imcs-calculated-container");
 let seeAllCalculatedIMCsBtn = document.getElementById("see-all-calculated-imcs-btn");
@@ -27,7 +10,23 @@ let healthScoreBarFilling = document.getElementById("health-score-bar-filling");
 let lastImcsCalculatedH3 = document.getElementById("last-imcs-calculated-h3");
 let currentHealthScore = document.getElementById("current-health-score");
 
-initRecords();
+async function clearCacheStorage() {
+  if (!("caches" in window)) return;
+  const cacheNames = await caches.keys();
+  await Promise.all(cacheNames.map((name) => caches.delete(name)));
+}
+
+async function init() {
+    await uploadRecordsFromLocalStorage();
+    await clearCacheStorage();
+    await Promise.all([
+        loadHTML("compenents/header.html", "header-container"),
+    ]);
+    tryInitHeader();
+}
+
+await init();
+await initRecords();
 
 async function initRecords() {
     let data = await authRequest('/user/records');
