@@ -7,12 +7,10 @@ class TestUser {
     }
 }
 
-const { apiRequestSender } = require('../api_request_sender');
-
 const BASE_URL = 'http://localhost:3000';
 const TEST_USERS = {
-    newUser: new TestUser(10),
-    nonExistent: new TestUser(999),
+    newUser: new TestUser(5000),
+    nonExistent: new TestUser(9999),
 };
 
 function buildUrl(path, queryParams = {}) {
@@ -27,8 +25,9 @@ async function loginUser(user) {
         password: user.password,
     });
 
-    const response = await apiRequestSender.fetchData(url);
-    return response?.token ?? null;
+    const response = await fetch(url);
+    const j = await response.json()
+    return j?.token ?? null;
 }
 
 async function registerUser(user) {
@@ -38,12 +37,21 @@ async function registerUser(user) {
         password: user.password,
     });
 
-    return await apiRequestSender.fetchData(url, 'POST', null, null);
+    return await fetch(url, { method: 'POST' });
 }
 
 async function fetchCurrentUser(token = null) {
-    const headers = token ? { Authorization: `Bearer ${token}` } : null;
-    return await apiRequestSender.fetchData(buildUrl('/user'), 'GET', null, headers);
+    let res;
+    if (token) {
+        res = await fetch(buildUrl('/user'), {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+    }
+    else { res = await fetch(buildUrl('/user')); }
+    
+    if (res.status != 200) { return 'Can\'t get data' }
+    let data = await res.json();
+    return data.output;
 }
 
 async function testTokenAttribution(user) {
@@ -52,7 +60,7 @@ async function testTokenAttribution(user) {
     const token = await loginUser(user);
     console.log(`User (id=${user.id}) -> Token:\n`, token);
 
-    return token ? token : null;
+    return token
 }
 
 async function testDataFetching(token) {
@@ -77,43 +85,48 @@ async function testNewUserCreation(user) {
     }
 }
 
-async function getObjecives(token) {
-    console.log('\n--- GETTING USER OBJECTIVES ---');
-    const url = buildUrl('/user/objectives');
-    const objectives = await apiRequestSender.fetchData(url, 'GET', null, {
-        Authorization: `Bearer ${token}`
-    })
-    objectives.elementsCount = objectives.output.length;
-
-    console.log(objectives);
-    return objectives.output.at(-1)
+async function getRecords(token) {
+    console.log('\n--- GETTING USER RECORDS ---');
+    const url = buildUrl('/user/records');
+    const records = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    
+    let data = await records.json();
+    console.log(data.output);
+    records.elementsCount = data.output.length;
+    return data.output.at(-1)
 }
 
-async function createObjecive(token) {
-    console.log('\n--- TESTING USER DATA CREATION (AN OBJECTIVE) ---');
-    const url = buildUrl('/objective', {
-        type_id: 1,
-        duration: '1 year',
-        match_value: 50.0,
-        status_id: 1,
+async function createRecord(token) {
+    console.log('\n--- TESTING USER DATA CREATION (A RECORD) ---');
+    const url = buildUrl('/record', {
+        user_id: 3,
+        recording_date: 'CURRENT_TIMESTAMP',
+        weight: 45.3,
+        height: 1.76,
+        imc: 10.0,
+        comment: 'comment',
     });
 
-    const output = await apiRequestSender.fetchData(url, 'POST', null, {
-        Authorization: `Bearer ${token}`
+    const output = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
     });
-    console.log(output);
+    console.log(await output.json());
 }
 
-async function deleteObjecive(token, objectiveId) {
-    console.log('\n--- TESTING USER DATA DELETION (AN OBJECTIVE) ---');
-    const url = buildUrl('/objective', {
-        objective_id: objectiveId,
+async function deleteRecord(token, id) {
+    console.log('\n--- TESTING USER DATA DELETION (A RECORD) ---');
+    const url = buildUrl('/record', {
+        record_id: id,
     });
 
-    const output = await apiRequestSender.fetchData(url, 'DELETE', null, {
-        Authorization: `Bearer ${token}`
+    const output = await fetch(url, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
     });
-    console.log(output);
+    console.log(await output.json());
 }
 
 async function runTests() {
@@ -129,18 +142,19 @@ async function runTests() {
 
         // Testing data fetching (with a token, a token is asked by the API to do this kind of action)
         await testDataFetching(token);
-        await getObjecives(token);
+        await getRecords(token);
 
         // Testing data creation (with a token, a token is asked by the API to do this kind of action)
-        await createObjecive(token);
-        const lastObjective = await getObjecives(token);
+        await createRecord(token);
+        const lastRecord = await getRecords(token);
 
         // Testing data deletion (with a token, a token is asked by the API to do this kind of action)
-        await deleteObjecive(token, lastObjective.id);
-        await getObjecives(token);
+        await deleteRecord(token, lastRecord.id);
+        await getRecords(token);
 
         console.log('\nAll Tests Are Passed Successfully !');
-    } catch (error) { console.error('An Error Have Occured While Running Tests:\n', error); }
+    }
+    catch(error) { console.error('An Error Have Occured While Running Tests:\n', error); }
 }
 
 runTests();
