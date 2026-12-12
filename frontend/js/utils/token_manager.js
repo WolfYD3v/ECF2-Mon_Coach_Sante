@@ -19,8 +19,6 @@ class TokenManager {
      */
     tryGetToken() { return localStorage.getItem('jwt_token') || null }
 
-    // ─── Refresh Token (cookie) ────────────────────────────────────────────────
-
     /**
      * Stores the refresh token in a cookie.
      * @param {string} refreshToken - JWT refresh token

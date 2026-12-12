@@ -1,4 +1,3 @@
-import { authRequest } from "../utils/api.js";
 import { tokenManager } from "../utils/token_manager.js";
 
 let headerBurgerMenu;
@@ -6,7 +5,6 @@ let toggleheaderBurgerMenuBtn;
 let visible = true;
 
 export async function tryInitHeader() {
-    await showUserInfos();
     headerBurgerMenu = document.getElementById("header-mobile-burger-menu");
     toggleheaderBurgerMenuBtn = document.getElementById("header-toggle-burger-menu-mobile-btn");
     if (toggleheaderBurgerMenuBtn && headerBurgerMenu) {
@@ -31,9 +29,4 @@ export async function tryInitHeader() {
 function toggleHeaderBurgerMenu() {
     visible = !visible;
     visible ? headerBurgerMenu.style.display = "flex" : headerBurgerMenu.style.display = "none";
-}
-
-async function showUserInfos() {
-    let data = await authRequest('/user');
-    console.log(data.output[0]);
 }

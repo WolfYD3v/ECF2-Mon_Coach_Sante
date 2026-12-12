@@ -1,6 +1,7 @@
 import { tryInitHeader } from "../compenents/header.js";
 import { loadHTML } from "../utils/load_html.js";
 import { authRequest } from "../utils/api.js";
+import { uploadRecordsFromLocalStorage } from "../utils/sync_local_storage.js";
 
 
 
@@ -16,10 +17,8 @@ let evolutionStat = document.getElementById('evolution-stat');
 const DATE = new Date();
 
 async function init() {
-    await Promise.all([
-        loadHTML("compenents/header.html", "header-container")
-    ]);
-
+    await uploadRecordsFromLocalStorage();
+    await Promise.all([loadHTML("compenents/header.html", "header-container")]);
     tryInitHeader();
 }
 
@@ -32,7 +31,7 @@ async function initRecords() {
     if (records && records.length > 0) {
         console.log(records);
         createRecordElements(records);
-        updateStats(records);
+        await updateStats(records);
     }
     else { noRecordsFound(); }
 }
@@ -73,7 +72,7 @@ function noRecordsFound() {
     `);
 }
 
-function updateStats(records) {
+async function updateStats(records) {
     if (records[0]) {
         currentImcStat.innerText = records[0].imc;
         currentCategoryStat.innerText = records[0].comment || '';
@@ -81,7 +80,7 @@ function updateStats(records) {
         minWeightStat.innerText = String(weightStats.min);
         maxWeightStat.innerText = String(weightStats.max);
         averageWeightStat.innerText = String(weightStats.avg);
-        evolutionStat.innerHTML = calculateEvolution(records);
+        evolutionStat.innerHTML = await calculateEvolution(records);
     }
 }
 
@@ -98,17 +97,35 @@ function getWeightStats(records) {
     return { min: minWeight, max: maxWeight, avg: totalWeight / records.length }
 }
 
-function calculateEvolution(records) {
+async function calculateEvolution(records) {
     if (records.length < 2) { return '' }
     let evolutionArgs = '';
 
     let weightDiff = Math.round(Math.abs(records[1].weight - records[0].weight));
-    if (weightDiff > 0) { evolutionArgs += `<li>${weightDiff} kg de perdu</li>`; }
+    if (weightDiff >= 0) { evolutionArgs += `<li>${weightDiff} kg de perdu</li>`; }
     else { evolutionArgs += `<li>${weightDiff} kg de gagné</li>`; }
 
     let imcDiff = Math.round(Math.abs(records[1].imc - records[0].imc));
-    if (imcDiff > 0) { evolutionArgs += `<li>imc diminué de ${imcDiff}</li>`; }
+    if (imcDiff >= 0) { evolutionArgs += `<li>imc diminué de ${imcDiff}</li>`; }
     else { evolutionArgs += `<li>imc augmenté de ${imcDiff}</li>`; }
+    
+    let heightDiff = Math.round(Math.abs(records[1].height - records[0].height));
+    if (heightDiff >= 0) { evolutionArgs += `<li>taille augmentée de ${heightDiff}m</li>`; }
+    else { evolutionArgs += `<li>taille diminuée de ${heightDiff}m</li>`; }
+    evolutionArgs += await setUserHeightEvolution(records[0]);
 
     return `<ul>${evolutionArgs}</ul>`;
+}
+
+async function setUserHeightEvolution(latestRecord) { 
+    let res = await authRequest('/user');
+    console.log(res);
+    let data = res.output[0];
+    if (data.reference_size) {
+        console.log(data.height);
+        let heightDiff = Math.round(Math.abs(latestRecord.height - data.reference_size));
+        return `<li>${heightDiff >= 0 ? 'plus' : 'moins'} ${heightDiff}m par rapport à la taille de référence (${data.reference_size}m)</li>`
+    }
+    
+    return ''
 }

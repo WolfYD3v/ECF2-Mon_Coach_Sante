@@ -6,9 +6,8 @@ import { uploadRecordsFromLocalStorage } from "../utils/sync_local_storage.js";
 let lastIMCsCalculatedContainer = document.getElementById("last-imcs-calculated-container");
 let seeAllCalculatedIMCsBtn = document.getElementById("see-all-calculated-imcs-btn");
 let lastImcsCalculatedMenu = document.getElementById("last-imcs-calculated-menu");
-let healthScoreBarFilling = document.getElementById("health-score-bar-filling");
 let lastImcsCalculatedH3 = document.getElementById("last-imcs-calculated-h3");
-let currentHealthScore = document.getElementById("current-health-score");
+let greetingUser = document.getElementById("greeting-user");
 
 async function clearCacheStorage() {
   if (!("caches" in window)) return;
@@ -17,11 +16,10 @@ async function clearCacheStorage() {
 }
 
 async function init() {
+    await showUserInfos();
     await uploadRecordsFromLocalStorage();
     await clearCacheStorage();
-    await Promise.all([
-        loadHTML("compenents/header.html", "header-container"),
-    ]);
+    await Promise.all([loadHTML("compenents/header.html", "header-container")]);
     tryInitHeader();
 }
 
@@ -40,7 +38,6 @@ async function initRecords() {
         }
         allRecords = [];
         createRecordElements(records);
-        calculateHealthScore(records[0].imc);
     }
     else { noRecordsFound(); }
 }
@@ -66,16 +63,11 @@ function noRecordsFound() {
     lastIMCsCalculatedContainer.insertAdjacentHTML("beforeend", '<h3 id="no-calculated-imc-found-h3">Aucuns IMC calculés trouvés, veuillez calculer votre premier IMC pour afficher un premier résultat</h3>');
 }
 
-function calculateHealthScore(imc) {
-    let healthScore = 0;
-
-    // Calculate the health score (0 to 100 as the answer)
-    let imcOpt = 21.75;
-    let sigma = imc < imcOpt ? 4.2 : 7.0;
-    let score = 100 * Math.exp(-Math.pow(imc - imcOpt, 2) / (2 * Math.pow(sigma, 2)));
-    healthScore = Math.round(score);
-
-    // Force update the width of the "healthScoreBarFilling" div with "healthScore%" (width: 0% to 100% !important)
-    healthScoreBarFilling.style.setProperty("width", `${healthScore}%`, "important");
-    currentHealthScore.innerText = String(healthScore * 9);
+async function showUserInfos() {
+    let res = await authRequest('/user');
+    let data = res.output[0];
+    if (data) {
+        console.log(data);
+        greetingUser.innerText = `Bonjour, ${data.pseudonyme} !`;
+    }
 }

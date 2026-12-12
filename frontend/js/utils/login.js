@@ -7,8 +7,6 @@ function createLoginResponse(success, message = '') {
 }
 
 export async function login(pseudonyme, password) {
-    console.log(pseudonyme);
-    console.log(password);
     try {
         const data = await authRequest(`/user/login?pseudonyme=${pseudonyme}&password=${password}`);
         if (data && data.token) {
