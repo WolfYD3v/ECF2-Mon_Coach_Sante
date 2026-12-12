@@ -1,4 +1,5 @@
 import { tokenManager } from "../utils/token_manager.js";
+import { authRequest } from '../utils/api.js';
 
 let headerBurgerMenu;
 let toggleheaderBurgerMenuBtn;

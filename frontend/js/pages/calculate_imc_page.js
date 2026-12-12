@@ -4,7 +4,7 @@ const FORM_FIELD_INVALID_CLASS = "form-field-invalid";
 const IMC_STEPS_FOR_COMMENT = {
     "insuffisance pondérale": [-999999999.0, 18.5],
     "corpulence normale": [18.5, 25.0],
-    "surpoid": [25.0, 30.0],
+    "surpoids": [25.0, 30.0],
     "obésité": [30.0, 999999999.0],
 };
 const IMC_STEPS_FOR_ADVICE = {
