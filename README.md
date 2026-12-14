@@ -24,7 +24,7 @@ Sur un VPS/serveur :
 La commande de clonage, si usage de Git : `git clone https://github.com/WolfYD3v/ECF2-Mon_Coach_Sante.git`
  4. Installer [Node.js](https://nodejs.org/fr/download) , et npm si pas installé avec Node.js (quand Node est compilé à la source)
  5.  Aller dans le dossier `backend` du projet, et installer les dépendances de l'API
-Dans un terminal, ouvert à cet emplacement, taper la commande`npm install bcrypt bcryptjs cors dotenv express jsonwebtoken nodemon pg`, puis lancer la commande
+Dans un terminal, ouvert à cet emplacement, taper la commande`npm install bcrypt bcryptjs cors dotenv express jsonwebtoken nodemon pg`
  7. Si pas installé, [Python](https://www.python.org/downloads/) (pour démarrer le serveur web) doit être présent pour lancer le serveur Web en front-end
 
 Configuration des variables d'environnement
